@@ -1,0 +1,3079 @@
+{
+  "version": 1,
+  "collections": [
+    {
+      "id": "pink-charm",
+      "name": "Pink Charm",
+      "background": {
+        "primary": "assets/images/pink-charm/black_satin_bg.png",
+        "fallbackColor": "#17171b"
+      },
+      "stickers": [
+        {
+          "id": "pink_crystal_bow",
+          "path": "assets/images/pink-charm/pink_crystal_bow.png",
+          "optional": true
+        },
+        {
+          "id": "silver_chrome_star",
+          "path": "assets/images/pink-charm/silver_chrome_star.png",
+          "optional": true
+        },
+        {
+          "id": "pink_crystal_gem",
+          "path": "assets/images/pink-charm/pink_crystal_gem.png",
+          "optional": true
+        },
+        {
+          "id": "silver_ball_chain",
+          "path": "assets/images/pink-charm/silver_ball_chain.png",
+          "optional": true
+        }
+      ],
+      "templates": [
+        {
+          "id": "pink-charm-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 110,
+              "w": 500,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 500,
+              "w": 500,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 890,
+              "w": 500,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 1280,
+              "w": 500,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": [
+            {
+              "assetId": "pink_crystal_bow",
+              "x": 200,
+              "y": 0,
+              "w": 200,
+              "h": 130,
+              "rotation": 0,
+              "z": 30
+            },
+            {
+              "assetId": "silver_chrome_star",
+              "x": 10,
+              "y": 40,
+              "w": 110,
+              "h": 110,
+              "rotation": -12,
+              "z": 20
+            },
+            {
+              "assetId": "silver_chrome_star",
+              "x": 490,
+              "y": 850,
+              "w": 90,
+              "h": 90,
+              "rotation": 15,
+              "z": 20
+            },
+            {
+              "assetId": "pink_crystal_gem",
+              "x": 465,
+              "y": 1640,
+              "w": 115,
+              "h": 115,
+              "rotation": 10,
+              "z": 20
+            },
+            {
+              "assetId": "pink_crystal_gem",
+              "x": 15,
+              "y": 1225,
+              "w": 70,
+              "h": 70,
+              "rotation": -8,
+              "z": 20
+            },
+            {
+              "assetId": "silver_ball_chain",
+              "x": 40,
+              "y": 1680,
+              "w": 400,
+              "h": 90,
+              "rotation": 0,
+              "z": 20
+            }
+          ]
+        },
+        {
+          "id": "pink-charm-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 100,
+              "y": 110,
+              "w": 1000,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 100,
+              "y": 500,
+              "w": 1000,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 100,
+              "y": 890,
+              "w": 1000,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 100,
+              "y": 1280,
+              "w": 1000,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": [
+            {
+              "assetId": "pink_crystal_bow",
+              "x": 500,
+              "y": 0,
+              "w": 200,
+              "h": 130,
+              "rotation": 0,
+              "z": 30
+            },
+            {
+              "assetId": "silver_chrome_star",
+              "x": 10,
+              "y": 40,
+              "w": 110,
+              "h": 110,
+              "rotation": -12,
+              "z": 20
+            },
+            {
+              "assetId": "silver_chrome_star",
+              "x": 1090,
+              "y": 850,
+              "w": 90,
+              "h": 90,
+              "rotation": 15,
+              "z": 20
+            },
+            {
+              "assetId": "pink_crystal_gem",
+              "x": 1065,
+              "y": 1640,
+              "w": 115,
+              "h": 115,
+              "rotation": 10,
+              "z": 20
+            },
+            {
+              "assetId": "pink_crystal_gem",
+              "x": 15,
+              "y": 1225,
+              "w": 70,
+              "h": 70,
+              "rotation": -8,
+              "z": 20
+            },
+            {
+              "assetId": "silver_ball_chain",
+              "x": 40,
+              "y": 1680,
+              "w": 1000,
+              "h": 90,
+              "rotation": 0,
+              "z": 20
+            }
+          ]
+        },
+        {
+          "id": "pink-charm-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 90,
+              "y": 150,
+              "w": 480,
+              "h": 700,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 630,
+              "y": 150,
+              "w": 480,
+              "h": 700,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 90,
+              "y": 900,
+              "w": 480,
+              "h": 700,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 630,
+              "y": 900,
+              "w": 480,
+              "h": 700,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": [
+            {
+              "assetId": "pink_crystal_bow",
+              "x": 500,
+              "y": 0,
+              "w": 200,
+              "h": 130,
+              "rotation": 0,
+              "z": 30
+            },
+            {
+              "assetId": "silver_chrome_star",
+              "x": 10,
+              "y": 40,
+              "w": 110,
+              "h": 110,
+              "rotation": -12,
+              "z": 20
+            },
+            {
+              "assetId": "silver_chrome_star",
+              "x": 1090,
+              "y": 850,
+              "w": 90,
+              "h": 90,
+              "rotation": 15,
+              "z": 20
+            },
+            {
+              "assetId": "pink_crystal_gem",
+              "x": 1065,
+              "y": 1640,
+              "w": 115,
+              "h": 115,
+              "rotation": 10,
+              "z": 20
+            },
+            {
+              "assetId": "pink_crystal_gem",
+              "x": 15,
+              "y": 1225,
+              "w": 70,
+              "h": 70,
+              "rotation": -8,
+              "z": 20
+            },
+            {
+              "assetId": "silver_ball_chain",
+              "x": 40,
+              "y": 1680,
+              "w": 1000,
+              "h": 90,
+              "rotation": 0,
+              "z": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cyber-dream",
+      "name": "Cyber Dream",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/cyber-dream.svg",
+        "fallbackColor": "#edb5df"
+      },
+      "stickers": [
+        {
+          "id": "holographic_butterfly",
+          "path": "assets/images/cyber-dream/holographic_butterfly.png",
+          "optional": true
+        },
+        {
+          "id": "holographic_heart_planet",
+          "path": "assets/images/cyber-dream/holographic_heart_planet.png",
+          "optional": true
+        },
+        {
+          "id": "pink_flip_phone",
+          "path": "assets/images/cyber-dream/pink_flip_phone.png",
+          "optional": true
+        },
+        {
+          "id": "holographic_cd",
+          "path": "assets/images/cyber-dream/holographic_cd.png",
+          "optional": true
+        },
+        {
+          "id": "holographic_bubble",
+          "path": "assets/images/cyber-dream/holographic_bubble.png",
+          "optional": true
+        },
+        {
+          "id": "chrome_sparkle",
+          "path": "assets/images/cyber-dream/chrome_sparkle.png",
+          "optional": true
+        }
+      ],
+      "templates": [
+        {
+          "id": "cyber-dream-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 110,
+              "w": 500,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 500,
+              "w": 500,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 890,
+              "w": 500,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 1280,
+              "w": 500,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": [
+            {
+              "assetId": "holographic_heart_planet",
+              "x": 10,
+              "y": 10,
+              "w": 150,
+              "h": 125,
+              "rotation": -8,
+              "z": 20
+            },
+            {
+              "assetId": "holographic_butterfly",
+              "x": 425,
+              "y": 0,
+              "w": 165,
+              "h": 145,
+              "rotation": 12,
+              "z": 20
+            },
+            {
+              "assetId": "holographic_bubble",
+              "x": 500,
+              "y": 820,
+              "w": 90,
+              "h": 90,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "holographic_bubble",
+              "x": 10,
+              "y": 1210,
+              "w": 70,
+              "h": 70,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "chrome_sparkle",
+              "x": 15,
+              "y": 450,
+              "w": 70,
+              "h": 70,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "chrome_sparkle",
+              "x": 260,
+              "y": 1700,
+              "w": 80,
+              "h": 80,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "pink_flip_phone",
+              "x": 20,
+              "y": 1590,
+              "w": 120,
+              "h": 195,
+              "rotation": -10,
+              "z": 20
+            },
+            {
+              "assetId": "holographic_cd",
+              "x": 430,
+              "y": 1630,
+              "w": 150,
+              "h": 150,
+              "rotation": 0,
+              "z": 20
+            }
+          ]
+        },
+        {
+          "id": "cyber-dream-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 100,
+              "y": 110,
+              "w": 1000,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 100,
+              "y": 500,
+              "w": 1000,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 100,
+              "y": 890,
+              "w": 1000,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 100,
+              "y": 1280,
+              "w": 1000,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": [
+            {
+              "assetId": "holographic_heart_planet",
+              "x": 10,
+              "y": 10,
+              "w": 150,
+              "h": 125,
+              "rotation": -8,
+              "z": 20
+            },
+            {
+              "assetId": "holographic_butterfly",
+              "x": 1025,
+              "y": 0,
+              "w": 165,
+              "h": 145,
+              "rotation": 12,
+              "z": 20
+            },
+            {
+              "assetId": "holographic_bubble",
+              "x": 1100,
+              "y": 820,
+              "w": 90,
+              "h": 90,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "holographic_bubble",
+              "x": 10,
+              "y": 1210,
+              "w": 70,
+              "h": 70,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "chrome_sparkle",
+              "x": 15,
+              "y": 450,
+              "w": 70,
+              "h": 70,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "chrome_sparkle",
+              "x": 560,
+              "y": 1700,
+              "w": 80,
+              "h": 80,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "pink_flip_phone",
+              "x": 20,
+              "y": 1590,
+              "w": 120,
+              "h": 195,
+              "rotation": -10,
+              "z": 20
+            },
+            {
+              "assetId": "holographic_cd",
+              "x": 1030,
+              "y": 1630,
+              "w": 150,
+              "h": 150,
+              "rotation": 0,
+              "z": 20
+            }
+          ]
+        },
+        {
+          "id": "cyber-dream-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 90,
+              "y": 150,
+              "w": 480,
+              "h": 700,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 630,
+              "y": 150,
+              "w": 480,
+              "h": 700,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 90,
+              "y": 900,
+              "w": 480,
+              "h": 700,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 630,
+              "y": 900,
+              "w": 480,
+              "h": 700,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": [
+            {
+              "assetId": "holographic_heart_planet",
+              "x": 10,
+              "y": 10,
+              "w": 150,
+              "h": 125,
+              "rotation": -8,
+              "z": 20
+            },
+            {
+              "assetId": "holographic_butterfly",
+              "x": 1025,
+              "y": 0,
+              "w": 165,
+              "h": 145,
+              "rotation": 12,
+              "z": 20
+            },
+            {
+              "assetId": "holographic_bubble",
+              "x": 1100,
+              "y": 820,
+              "w": 90,
+              "h": 90,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "holographic_bubble",
+              "x": 10,
+              "y": 1210,
+              "w": 70,
+              "h": 70,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "chrome_sparkle",
+              "x": 15,
+              "y": 450,
+              "w": 70,
+              "h": 70,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "chrome_sparkle",
+              "x": 560,
+              "y": 1700,
+              "w": 80,
+              "h": 80,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "pink_flip_phone",
+              "x": 20,
+              "y": 1590,
+              "w": 120,
+              "h": 195,
+              "rotation": -10,
+              "z": 20
+            },
+            {
+              "assetId": "holographic_cd",
+              "x": 1030,
+              "y": 1630,
+              "w": 150,
+              "h": 150,
+              "rotation": 0,
+              "z": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pixel-diary",
+      "name": "Pixel Diary",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/pixel-diary.svg",
+        "fallbackColor": "#a9c5b4"
+      },
+      "stickers": [
+        {
+          "id": "folder",
+          "path": "assets/svg/stickers/pixel-diary/folder.svg",
+          "optional": false
+        },
+        {
+          "id": "heart",
+          "path": "assets/svg/stickers/pixel-diary/heart.svg",
+          "optional": false
+        },
+        {
+          "id": "cherry",
+          "path": "assets/svg/stickers/pixel-diary/cherry.svg",
+          "optional": false
+        },
+        {
+          "id": "star",
+          "path": "assets/svg/stickers/pixel-diary/star.svg",
+          "optional": false
+        },
+        {
+          "id": "sparkle",
+          "path": "assets/svg/stickers/pixel-diary/sparkle.svg",
+          "optional": false
+        },
+        {
+          "id": "cursor",
+          "path": "assets/svg/stickers/pixel-diary/cursor.svg",
+          "optional": false
+        },
+        {
+          "id": "media-player",
+          "path": "assets/svg/stickers/pixel-diary/media-player.svg",
+          "optional": false
+        },
+        {
+          "id": "paint",
+          "path": "assets/svg/stickers/pixel-diary/paint.svg",
+          "optional": false
+        },
+        {
+          "id": "love-window",
+          "path": "assets/svg/stickers/pixel-diary/love-window.svg",
+          "optional": false
+        }
+      ],
+      "templates": [
+        {
+          "id": "pixel-diary-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 70,
+              "y": 179,
+              "w": 460,
+              "h": 265,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 70,
+              "y": 566,
+              "w": 460,
+              "h": 265,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 70,
+              "y": 953,
+              "w": 460,
+              "h": 265,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 70,
+              "y": 1340,
+              "w": 460,
+              "h": 265,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": [
+            {
+              "assetId": "folder",
+              "x": 20,
+              "y": 20,
+              "w": 90,
+              "h": 90,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "heart",
+              "x": 493,
+              "y": 20,
+              "w": 80,
+              "h": 80,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "cherry",
+              "x": 490,
+              "y": 777,
+              "w": 100,
+              "h": 100,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "star",
+              "x": 13,
+              "y": 1190,
+              "w": 75,
+              "h": 75,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "cursor",
+              "x": 505,
+              "y": 1300,
+              "w": 62,
+              "h": 90,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "sparkle",
+              "x": 500,
+              "y": 1510,
+              "w": 75,
+              "h": 75,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "media-player",
+              "x": 17,
+              "y": 1660,
+              "w": 130,
+              "h": 130,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "paint",
+              "x": 440,
+              "y": 1645,
+              "w": 140,
+              "h": 140,
+              "rotation": 0,
+              "z": 20
+            }
+          ],
+          "windowStyle": {
+            "kind": "pixel-diary",
+            "titleBarColor": "#eba09b",
+            "borderColor": "#fbf1dc",
+            "outlineColor": "#4e6d66",
+            "shadowColor": "#5f8178",
+            "textColor": "#3e3434",
+            "titleBarHeight": 52,
+            "borderWidth": 7,
+            "outlineWidth": 3,
+            "shadowOffset": 14,
+            "labels": [
+              "PIC_01.JPG",
+              "PIC_02.JPG",
+              "PIC_03.JPG",
+              "PIC_04.JPG"
+            ],
+            "footerText": "4U.exe",
+            "footerColor": "#557a70",
+            "footerSize": 44,
+            "footerBottom": 62
+          }
+        },
+        {
+          "id": "pixel-diary-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 153,
+              "y": 172,
+              "w": 897,
+              "h": 275,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 153,
+              "y": 569,
+              "w": 897,
+              "h": 275,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 153,
+              "y": 966,
+              "w": 897,
+              "h": 275,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 153,
+              "y": 1363,
+              "w": 897,
+              "h": 275,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": [
+            {
+              "assetId": "folder",
+              "x": 20,
+              "y": 20,
+              "w": 90,
+              "h": 90,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "heart",
+              "x": 1093,
+              "y": 20,
+              "w": 80,
+              "h": 80,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "cherry",
+              "x": 1090,
+              "y": 777,
+              "w": 100,
+              "h": 100,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "star",
+              "x": 13,
+              "y": 1190,
+              "w": 75,
+              "h": 75,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "cursor",
+              "x": 1105,
+              "y": 1293,
+              "w": 62,
+              "h": 90,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "sparkle",
+              "x": 1100,
+              "y": 1510,
+              "w": 75,
+              "h": 75,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "media-player",
+              "x": 17,
+              "y": 1660,
+              "w": 130,
+              "h": 130,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "paint",
+              "x": 1040,
+              "y": 1645,
+              "w": 140,
+              "h": 140,
+              "rotation": 0,
+              "z": 20
+            }
+          ],
+          "windowStyle": {
+            "kind": "pixel-diary",
+            "titleBarColor": "#eba09b",
+            "borderColor": "#fbf1dc",
+            "outlineColor": "#4e6d66",
+            "shadowColor": "#5f8178",
+            "textColor": "#3e3434",
+            "titleBarHeight": 52,
+            "borderWidth": 7,
+            "outlineWidth": 3,
+            "shadowOffset": 14,
+            "labels": [
+              "PIC_01.JPG",
+              "PIC_02.JPG",
+              "PIC_03.JPG",
+              "PIC_04.JPG"
+            ],
+            "footerText": "4U.exe",
+            "footerColor": "#557a70",
+            "footerSize": 44,
+            "footerBottom": 62
+          }
+        },
+        {
+          "id": "pixel-diary-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 90,
+              "y": 282,
+              "w": 475,
+              "h": 515,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 635,
+              "y": 282,
+              "w": 475,
+              "h": 515,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 90,
+              "y": 949,
+              "w": 475,
+              "h": 515,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 635,
+              "y": 949,
+              "w": 475,
+              "h": 515,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": [
+            {
+              "assetId": "folder",
+              "x": 20,
+              "y": 20,
+              "w": 90,
+              "h": 90,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "heart",
+              "x": 1093,
+              "y": 20,
+              "w": 80,
+              "h": 80,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "cherry",
+              "x": 1090,
+              "y": 777,
+              "w": 100,
+              "h": 100,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "star",
+              "x": 13,
+              "y": 1190,
+              "w": 75,
+              "h": 75,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "cursor",
+              "x": 1105,
+              "y": 1293,
+              "w": 62,
+              "h": 90,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "sparkle",
+              "x": 1100,
+              "y": 1510,
+              "w": 75,
+              "h": 75,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "media-player",
+              "x": 17,
+              "y": 1660,
+              "w": 130,
+              "h": 130,
+              "rotation": 0,
+              "z": 20
+            },
+            {
+              "assetId": "paint",
+              "x": 1040,
+              "y": 1645,
+              "w": 140,
+              "h": 140,
+              "rotation": 0,
+              "z": 20
+            }
+          ],
+          "windowStyle": {
+            "kind": "pixel-diary",
+            "titleBarColor": "#eba09b",
+            "borderColor": "#fbf1dc",
+            "outlineColor": "#4e6d66",
+            "shadowColor": "#5f8178",
+            "textColor": "#3e3434",
+            "titleBarHeight": 52,
+            "borderWidth": 7,
+            "outlineWidth": 3,
+            "shadowOffset": 14,
+            "labels": [
+              "PIC_01.JPG",
+              "PIC_02.JPG",
+              "PIC_03.JPG",
+              "PIC_04.JPG"
+            ],
+            "footerText": "4U.exe",
+            "footerColor": "#557a70",
+            "footerSize": 44,
+            "footerBottom": 62
+          }
+        }
+      ]
+    },
+    {
+      "id": "lunar-chrome",
+      "name": "Lunar Chrome",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/lunar-chrome.svg",
+        "fallbackColor": "#c4c6d6"
+      },
+      "stickers": [
+        {
+          "id": "blue_heart_planet",
+          "path": "assets/images/lunar-chrome/blue_heart_planet.png",
+          "optional": true
+        },
+        {
+          "id": "blue_chrome_star",
+          "path": "assets/images/lunar-chrome/blue_chrome_star.png",
+          "optional": true
+        },
+        {
+          "id": "liquid_chrome_wire",
+          "path": "assets/images/lunar-chrome/liquid_chrome_wire.png",
+          "optional": true
+        }
+      ],
+      "templates": [
+        {
+          "id": "lunar-chrome-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 110,
+              "w": 500,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 500,
+              "w": 500,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 890,
+              "w": 500,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 1280,
+              "w": 500,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": [
+            {
+              "assetId": "liquid_chrome_wire",
+              "x": 0,
+              "y": 0,
+              "w": 600,
+              "h": 100,
+              "rotation": 0,
+              "z": 30
+            },
+            {
+              "assetId": "liquid_chrome_wire",
+              "x": 0,
+              "y": 1700,
+              "w": 600,
+              "h": 100,
+              "rotation": 180,
+              "z": 30
+            },
+            {
+              "assetId": "blue_chrome_star",
+              "x": 490,
+              "y": 840,
+              "w": 90,
+              "h": 90,
+              "rotation": 12,
+              "z": 20
+            },
+            {
+              "assetId": "blue_chrome_star",
+              "x": 20,
+              "y": 1620,
+              "w": 110,
+              "h": 110,
+              "rotation": -10,
+              "z": 20
+            },
+            {
+              "assetId": "blue_heart_planet",
+              "x": 420,
+              "y": 1615,
+              "w": 160,
+              "h": 150,
+              "rotation": 8,
+              "z": 20
+            }
+          ]
+        },
+        {
+          "id": "lunar-chrome-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 100,
+              "y": 110,
+              "w": 1000,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 100,
+              "y": 500,
+              "w": 1000,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 100,
+              "y": 890,
+              "w": 1000,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 100,
+              "y": 1280,
+              "w": 1000,
+              "h": 350,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": [
+            {
+              "assetId": "liquid_chrome_wire",
+              "x": 0,
+              "y": 0,
+              "w": 1200,
+              "h": 100,
+              "rotation": 0,
+              "z": 30
+            },
+            {
+              "assetId": "liquid_chrome_wire",
+              "x": 0,
+              "y": 1700,
+              "w": 1200,
+              "h": 100,
+              "rotation": 180,
+              "z": 30
+            },
+            {
+              "assetId": "blue_chrome_star",
+              "x": 1090,
+              "y": 840,
+              "w": 90,
+              "h": 90,
+              "rotation": 12,
+              "z": 20
+            },
+            {
+              "assetId": "blue_chrome_star",
+              "x": 20,
+              "y": 1620,
+              "w": 110,
+              "h": 110,
+              "rotation": -10,
+              "z": 20
+            },
+            {
+              "assetId": "blue_heart_planet",
+              "x": 1020,
+              "y": 1615,
+              "w": 160,
+              "h": 150,
+              "rotation": 8,
+              "z": 20
+            }
+          ]
+        },
+        {
+          "id": "lunar-chrome-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 90,
+              "y": 150,
+              "w": 480,
+              "h": 700,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 630,
+              "y": 150,
+              "w": 480,
+              "h": 700,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 90,
+              "y": 900,
+              "w": 480,
+              "h": 700,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 630,
+              "y": 900,
+              "w": 480,
+              "h": 700,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": [
+            {
+              "assetId": "liquid_chrome_wire",
+              "x": 0,
+              "y": 0,
+              "w": 1200,
+              "h": 100,
+              "rotation": 0,
+              "z": 30
+            },
+            {
+              "assetId": "liquid_chrome_wire",
+              "x": 0,
+              "y": 1700,
+              "w": 1200,
+              "h": 100,
+              "rotation": 180,
+              "z": 30
+            },
+            {
+              "assetId": "blue_chrome_star",
+              "x": 1090,
+              "y": 840,
+              "w": 90,
+              "h": 90,
+              "rotation": 12,
+              "z": 20
+            },
+            {
+              "assetId": "blue_chrome_star",
+              "x": 20,
+              "y": 1620,
+              "w": 110,
+              "h": 110,
+              "rotation": -10,
+              "z": 20
+            },
+            {
+              "assetId": "blue_heart_planet",
+              "x": 1020,
+              "y": 1615,
+              "w": 160,
+              "h": 150,
+              "rotation": 8,
+              "z": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "basic-white",
+      "name": "Basic White",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/basic/white.svg",
+        "fallbackColor": "#ffffff"
+      },
+      "stickers": [],
+      "templates": [
+        {
+          "id": "basic-white-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 40,
+              "y": 50,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 465,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 880,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 1295,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-white-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 60,
+              "y": 50,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 465,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 880,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 1295,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-white-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        }
+      ]
+    },
+    {
+      "id": "basic-cream",
+      "name": "Basic Cream",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/basic/cream.svg",
+        "fallbackColor": "#f5ebd5"
+      },
+      "stickers": [],
+      "templates": [
+        {
+          "id": "basic-cream-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 40,
+              "y": 50,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 465,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 880,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 1295,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-cream-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 60,
+              "y": 50,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 465,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 880,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 1295,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-cream-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        }
+      ]
+    },
+    {
+      "id": "basic-butter",
+      "name": "Basic Butter",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/basic/butter.svg",
+        "fallbackColor": "#f5e5a1"
+      },
+      "stickers": [],
+      "templates": [
+        {
+          "id": "basic-butter-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 40,
+              "y": 50,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 465,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 880,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 1295,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-butter-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 60,
+              "y": 50,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 465,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 880,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 1295,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-butter-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        }
+      ]
+    },
+    {
+      "id": "basic-peach",
+      "name": "Basic Peach",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/basic/peach.svg",
+        "fallbackColor": "#f0b7a8"
+      },
+      "stickers": [],
+      "templates": [
+        {
+          "id": "basic-peach-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 40,
+              "y": 50,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 465,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 880,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 1295,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-peach-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 60,
+              "y": 50,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 465,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 880,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 1295,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-peach-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        }
+      ]
+    },
+    {
+      "id": "basic-pink",
+      "name": "Basic Pink",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/basic/pink.svg",
+        "fallbackColor": "#f0b8d2"
+      },
+      "stickers": [],
+      "templates": [
+        {
+          "id": "basic-pink-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 40,
+              "y": 50,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 465,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 880,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 1295,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-pink-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 60,
+              "y": 50,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 465,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 880,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 1295,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-pink-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        }
+      ]
+    },
+    {
+      "id": "basic-cherry",
+      "name": "Basic Cherry",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/basic/cherry.svg",
+        "fallbackColor": "#a83050"
+      },
+      "stickers": [],
+      "templates": [
+        {
+          "id": "basic-cherry-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 40,
+              "y": 50,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 465,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 880,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 1295,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-cherry-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 60,
+              "y": 50,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 465,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 880,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 1295,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-cherry-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        }
+      ]
+    },
+    {
+      "id": "basic-lavender",
+      "name": "Basic Lavender",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/basic/lavender.svg",
+        "fallbackColor": "#bcb2e0"
+      },
+      "stickers": [],
+      "templates": [
+        {
+          "id": "basic-lavender-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 40,
+              "y": 50,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 465,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 880,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 1295,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-lavender-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 60,
+              "y": 50,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 465,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 880,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 1295,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-lavender-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        }
+      ]
+    },
+    {
+      "id": "basic-blue",
+      "name": "Basic Blue",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/basic/blue.svg",
+        "fallbackColor": "#a6c4e8"
+      },
+      "stickers": [],
+      "templates": [
+        {
+          "id": "basic-blue-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 40,
+              "y": 50,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 465,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 880,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 1295,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-blue-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 60,
+              "y": 50,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 465,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 880,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 1295,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-blue-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        }
+      ]
+    },
+    {
+      "id": "basic-mint",
+      "name": "Basic Mint",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/basic/mint.svg",
+        "fallbackColor": "#b2d5c6"
+      },
+      "stickers": [],
+      "templates": [
+        {
+          "id": "basic-mint-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 40,
+              "y": 50,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 465,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 880,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 1295,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-mint-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 60,
+              "y": 50,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 465,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 880,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 1295,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-mint-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        }
+      ]
+    },
+    {
+      "id": "basic-silver",
+      "name": "Basic Silver",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/basic/silver.svg",
+        "fallbackColor": "#c9c9d0"
+      },
+      "stickers": [],
+      "templates": [
+        {
+          "id": "basic-silver-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 40,
+              "y": 50,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 465,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 880,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 1295,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-silver-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 60,
+              "y": 50,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 465,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 880,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 1295,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-silver-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        }
+      ]
+    },
+    {
+      "id": "basic-navy",
+      "name": "Basic Navy",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/basic/navy.svg",
+        "fallbackColor": "#28354e"
+      },
+      "stickers": [],
+      "templates": [
+        {
+          "id": "basic-navy-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 40,
+              "y": 50,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 465,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 880,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 1295,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-navy-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 60,
+              "y": 50,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 465,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 880,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 1295,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-navy-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        }
+      ]
+    },
+    {
+      "id": "basic-black",
+      "name": "Basic Black",
+      "background": {
+        "fallbackSvg": "assets/svg/backgrounds/basic/black.svg",
+        "fallbackColor": "#17171b"
+      },
+      "stickers": [],
+      "templates": [
+        {
+          "id": "basic-black-classic",
+          "layoutId": "classic",
+          "width": 600,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 40,
+              "y": 50,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 465,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 880,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 40,
+              "y": 1295,
+              "w": 520,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-black-wide",
+          "layoutId": "wide",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 60,
+              "y": 50,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 465,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 880,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 60,
+              "y": 1295,
+              "w": 1080,
+              "h": 380,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        },
+        {
+          "id": "basic-black-grid",
+          "layoutId": "grid",
+          "width": 1200,
+          "height": 1800,
+          "photoSlots": [
+            {
+              "x": 50,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 60,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 50,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            },
+            {
+              "x": 625,
+              "y": 870,
+              "w": 525,
+              "h": 760,
+              "rotation": 0,
+              "z": 10
+            }
+          ],
+          "decorations": []
+        }
+      ]
+    }
+  ],
+  "characters": [],
+  "collaborations": [],
+  "settings": {
+    "prepareSeconds": 5,
+    "shotSeconds": 10,
+    "shotCount": 8,
+    "selectSeconds": 60,
+    "designSeconds": 180
+  }
+}

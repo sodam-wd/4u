@@ -1,0 +1,241 @@
+import type { VideoOutput } from '../shared/types';
+import { extForMime, pickMime } from './mime';
+
+/** 숨김 video 요소 생성(iOS 디코드를 위해 DOM에 붙이고 muted/playsinline). */
+export function createHiddenVideo(url: string): HTMLVideoElement {
+  const v = document.createElement('video');
+  v.muted = true;
+  v.defaultMuted = true;
+  v.playsInline = true;
+  v.setAttribute('playsinline', '');
+  v.setAttribute('muted', '');
+  v.preload = 'auto';
+  Object.assign(v.style, {
+    position: 'fixed',
+    left: '0',
+    top: '0',
+    width: '2px',
+    height: '2px',
+    opacity: '0',
+    pointerEvents: 'none',
+    zIndex: '-1',
+  } as Partial<CSSStyleDeclaration>);
+  v.src = url;
+  document.body.appendChild(v);
+  return v;
+}
+
+export function destroyVideo(v: HTMLVideoElement): void {
+  try {
+    v.pause();
+  } catch {
+    /* ignore */
+  }
+  v.removeAttribute('src');
+  try {
+    v.load();
+  } catch {
+    /* ignore */
+  }
+  v.remove();
+}
+
+function once(target: EventTarget, events: string[], timeoutMs: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const handlers: Array<[string, () => void]> = [];
+    const cleanup = () => {
+      clearTimeout(timer);
+      for (const [e, h] of handlers) target.removeEventListener(e, h);
+    };
+    for (const e of events) {
+      const h = () => {
+        cleanup();
+        if (e === 'error') reject(new Error('영상 디코딩 오류'));
+        else resolve(e);
+      };
+      handlers.push([e, h]);
+      target.addEventListener(e, h);
+    }
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error(`영상 대기 시간 초과 (${events.join('/')})`));
+    }, timeoutMs);
+  });
+}
+
+/**
+ * 메타데이터 로드 + 유한 duration 확보.
+ * MediaRecorder WebM은 duration=Infinity인 경우가 많아 끝으로 시킹해 계산시킨다.
+ */
+export async function loadVideo(v: HTMLVideoElement, fallbackMs?: number): Promise<number> {
+  if (v.readyState < 1) await once(v, ['loadedmetadata', 'error'], 15000);
+  if (!Number.isFinite(v.duration) || v.duration <= 0) {
+    try {
+      const p = once(v, ['durationchange', 'seeked', 'error'], 8000);
+      v.currentTime = 1e7;
+      await p;
+      // durationchange 직후 seeked가 늦게 오는 경우 대비
+      if (!Number.isFinite(v.duration)) await once(v, ['durationchange', 'seeked'], 4000).catch(() => '');
+    } catch {
+      /* fallback 사용 */
+    }
+    if (v.currentTime !== 0) await seekTo(v, 0).catch(() => undefined);
+  }
+  if (Number.isFinite(v.duration) && v.duration > 0) return v.duration;
+  if (fallbackMs && fallbackMs > 0) return fallbackMs / 1000;
+  throw new Error('영상 길이를 확인할 수 없습니다');
+}
+
+export async function seekTo(v: HTMLVideoElement, t: number): Promise<void> {
+  const target = Math.max(0, t);
+  if (Math.abs(v.currentTime - target) < 0.001 && v.readyState >= 2) return;
+  const p = once(v, ['seeked', 'error'], 8000);
+  v.currentTime = target;
+  await p;
+  if (v.readyState < 2) await once(v, ['canplay', 'loadeddata'], 4000).catch(() => '');
+}
+
+/** 실제 인코딩된 Blob의 재생 길이 측정(ms). 실패 시 null */
+export async function measureDurationMs(blob: Blob): Promise<number | null> {
+  const url = URL.createObjectURL(blob);
+  const v = createHiddenVideo(url);
+  try {
+    const d = await loadVideo(v);
+    return Math.round(d * 1000);
+  } catch {
+    return null;
+  } finally {
+    destroyVideo(v);
+    URL.revokeObjectURL(url);
+  }
+}
+
+type FrameCb = () => void;
+
+/**
+ * 렌더 루프: requestAnimationFrame 기반, 백그라운드 탭에서는 setTimeout 폴백.
+ * 반환 함수로 해제.
+ */
+export function startLoop(cb: FrameCb): () => void {
+  let raf = 0;
+  let timer = 0;
+  let stopped = false;
+  const tick = () => {
+    if (stopped) return;
+    cb();
+    schedule();
+  };
+  const schedule = () => {
+    if (stopped) return;
+    if (typeof document !== 'undefined' && document.hidden) timer = window.setTimeout(tick, 33);
+    else raf = requestAnimationFrame(tick);
+  };
+  schedule();
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(raf);
+    clearTimeout(timer);
+  };
+}
+
+/** canvas → MediaRecorder 인코더. pause/resume 지원. */
+export interface CanvasEncoder {
+  start(): void;
+  pause(): void;
+  resume(): void;
+  finish(): Promise<{ blob: Blob; mime: string; wallMs: number }>;
+  abort(): void;
+}
+
+export function createCanvasEncoder(canvas: HTMLCanvasElement, fps: number, bitsPerSecond: number): CanvasEncoder {
+  const mime = pickMime();
+  if (!mime) throw new Error('이 브라우저는 영상 저장을 지원하지 않습니다');
+  const stream = canvas.captureStream(fps);
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitsPerSecond });
+  const chunks: Blob[] = [];
+  let wallMs = 0;
+  let segStart = 0;
+  let running = false;
+  let failed: Error | null = null;
+  rec.ondataavailable = (e) => {
+    if (e.data && e.data.size > 0) chunks.push(e.data);
+  };
+  rec.onerror = (e) => {
+    failed = new Error('영상 인코딩 오류: ' + String((e as { error?: unknown }).error ?? ''));
+  };
+  const stopTracks = () => stream.getTracks().forEach((t) => t.stop());
+  return {
+    start() {
+      rec.start(1000);
+      segStart = performance.now();
+      running = true;
+    },
+    pause() {
+      if (!running) return;
+      if (rec.state === 'recording') rec.pause();
+      wallMs += performance.now() - segStart;
+      running = false;
+    },
+    resume() {
+      if (running) return;
+      if (rec.state === 'paused') rec.resume();
+      segStart = performance.now();
+      running = true;
+    },
+    finish() {
+      if (running) {
+        wallMs += performance.now() - segStart;
+        running = false;
+      }
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          stopTracks();
+          if (failed) return reject(failed);
+          const type = rec.mimeType || chunks[0]?.type || mime;
+          const blob = new Blob(chunks, { type });
+          if (blob.size === 0) return reject(new Error('인코딩 결과가 비어 있습니다'));
+          resolve({ blob, mime: type, wallMs });
+        };
+        rec.onstop = done;
+        try {
+          if (rec.state !== 'inactive') rec.stop();
+          else done();
+        } catch {
+          done();
+        }
+        setTimeout(done, 8000);
+      });
+    },
+    abort() {
+      running = false;
+      rec.ondataavailable = null;
+      rec.onstop = null;
+      try {
+        if (rec.state !== 'inactive') rec.stop();
+      } catch {
+        /* ignore */
+      }
+      stopTracks();
+    },
+  };
+}
+
+export async function toOutput(blob: Blob, mime: string, wallMs: number): Promise<VideoOutput> {
+  const measured = await measureDurationMs(blob);
+  const durationMs = measured ?? Math.round(wallMs);
+  const baseMime = mime.split(';')[0] || 'video/webm';
+  const typed = blob.type === baseMime ? blob : new Blob([blob], { type: baseMime });
+  return { blob: typed, mime: baseMime, ext: extForMime(baseMime), durationMs };
+}
+
+/** 사용자에게 보여줄 오류 메시지 정규화 */
+export function friendlyError(err: unknown): Error {
+  if (err instanceof DOMException && (err.name === 'QuotaExceededError' || err.name === 'NotReadableError')) {
+    return new Error('기기 메모리가 부족해 영상을 만들 수 없습니다. 다른 앱을 닫고 다시 시도해 주세요. (PNG는 그대로 저장할 수 있어요)');
+  }
+  if (err instanceof Error) return err;
+  return new Error('영상 생성에 실패했습니다');
+}

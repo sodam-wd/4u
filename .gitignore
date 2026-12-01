@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env*
+*.log
+.DS_Store
+.claude/
+planning/
+references/
+CLAUDE.md
+test-results/
+playwright-report/
+tests/fixtures/
+tests/.tmp/
+coverage/
+tests/
+*.tsbuildinfo

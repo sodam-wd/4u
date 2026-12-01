@@ -1,0 +1,221 @@
+/* camera 모듈 스타일 (cam/up/sel 접두어로 범위 한정). 색은 ui 토큰이 있으면 따르고 없으면 기본값 */
+.cam, .up, .sel {
+  --cam-accent: var(--color-accent, #ff6fae);
+  --cam-ink: var(--color-ink, #2b2140);
+  --cam-panel: var(--color-panel, #ffffff);
+  --cam-line: var(--color-line, #b9a7e6);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  color: var(--cam-ink);
+  box-sizing: border-box;
+  padding: 24px; /* L01: 다른 화면과 같은 창 안쪽 여백 */
+}
+@media (max-width: 767px) {
+  /* .screen(styles/index.css)과 같은 브레이크포인트/값 */
+  .cam, .up, .sel { padding: 16px 16px 24px; }
+}
+.cam *, .up *, .sel * { box-sizing: border-box; }
+
+/* ── 촬영 ── */
+.cam__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 70vh;
+  background: #120d1f;
+  border: 2px solid var(--cam-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.cam__video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scaleX(-1); /* 셀카 미러 프리뷰 — 결과 사진도 동일 방향으로 저장 */
+  display: block;
+}
+.cam__overlay-msg, .cam__hint {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.cam__overlay-msg { top: 50%; transform: translate(-50%, -50%); }
+.cam__hint { bottom: 16px; }
+.cam__countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(64px, 18vw, 160px);
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 0 12px var(--cam-accent), 0 4px 0 rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  animation: cam-pop 1s ease-out;
+}
+.cam__flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: cam-flash 450ms ease-out;
+}
+.cam__last {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 22%;
+  max-width: 140px;
+  border: 3px solid #fff;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.cam__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cam__count { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cam__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.cam__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cam__btn {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 2px solid var(--cam-line);
+  border-radius: 6px;
+  background: var(--cam-panel);
+  color: var(--cam-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cam__btn--primary { background: var(--cam-accent); border-color: var(--cam-accent); color: #fff; }
+.cam__btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.cam__btn:focus-visible, .sel__item:focus-visible, .up__remove:focus-visible, .up__pick:focus-within {
+  outline: 3px solid var(--cam-ink);
+  outline-offset: 2px;
+}
+.cam--error { align-items: flex-start; }
+.cam__msg { margin: 0; font-size: 16px; line-height: 1.5; }
+
+/* ── 업로드 ── */
+.up__drop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border: 2px dashed var(--cam-line);
+  border-radius: 6px;
+  background: var(--cam-panel);
+}
+.up__drop.is-over { border-color: var(--cam-accent); }
+.up__lead { margin: 0; font-weight: 700; }
+.up__sub { margin: 0; font-size: 13px; opacity: 0.8; }
+.up__pick { position: relative; }
+.up__input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.up__errors { margin: 0; padding: 10px 10px 10px 28px; border-radius: 6px; background: #ffe8ee; color: #8a1638; font-size: 14px; }
+.up__grid, .sel__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.up__item { position: relative; aspect-ratio: 1; }
+.up__item img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; display: block; }
+.up__remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* ── 선택 ── */
+.sel__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sel__lead { margin: 0; font-weight: 700; }
+.sel__sub { margin: 0; font-size: 13px; opacity: 0.8; }
+.sel__timer {
+  flex: none;
+  min-width: 56px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cam-ink);
+  color: #fff;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sel__timer.is-low { background: #e0245e; }
+.sel__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sel__item {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background: #000;
+  cursor: pointer;
+  overflow: hidden;
+  display: block;
+}
+.sel__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sel__item.is-on { border-color: var(--cam-accent); }
+.sel__item:disabled { opacity: 0.5; cursor: not-allowed; }
+.sel__badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--cam-accent);
+  color: #fff;
+  font-weight: 800;
+}
+@media (max-width: 600px) {
+  .sel__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cam__stage { aspect-ratio: 3 / 4; }
+  .cam__video { object-fit: cover; }
+}
+
+@keyframes cam-flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+@keyframes cam-pop { 0% { transform: scale(1.4); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 100% { opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) {
+  .cam__countdown { animation: none; }
+  .cam__flash { animation-duration: 1ms; }
+}
