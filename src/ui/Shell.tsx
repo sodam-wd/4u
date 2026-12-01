@@ -9,6 +9,11 @@ import type { SourceKind } from '../shared/types';
 import { assetUrl } from '../shared/assets';
 import { Icon } from './components';
 
+/** 문서 기준 절대 URL (Pages 하위 경로 포함) */
+function absAssetUrl(path: string): string {
+  return new URL(assetUrl(path), document.baseURI).href;
+}
+
 function useClock(): string {
   const fmt = () => new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
   const [now, setNow] = useState(fmt);
@@ -115,8 +120,9 @@ export function Shell({ title, onClose, onLaunch, children }: Props) {
   };
 
   const style = {
-    '--wallpaper': `url("${assetUrl('assets/svg/desktop/wallpaper.svg')}")`,
-    '--cursor': `url("${assetUrl('assets/svg/desktop/cursor.svg')}") 5 3, auto`,
+    // CSS 변수의 상대 url()은 사용하는 스타일시트(static/*.css) 기준으로 해석되므로 절대 URL로 넣는다
+    '--wallpaper': `url("${absAssetUrl('assets/svg/desktop/wallpaper.svg')}")`,
+    '--cursor': `url("${absAssetUrl('assets/svg/desktop/cursor.svg')}") 5 3, auto`,
   } as CSSProperties;
 
   return (
