@@ -888,23 +888,47 @@ img {
 /* 인화 — CSS로 그린 포토 프린터. 용지가 배출구에서 아래로 나오고 완료 후 크게 보인다 */
 .print-screen {
   container-type: inline-size;
-  position: relative;
-  justify-content: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 14px;
-  min-height: 100%;
-  padding-top: 24px;
   overflow: hidden;
+  text-align: center;
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+/* 전체 화면 오버레이: 바탕화면 아이콘·창·작업표시줄 위 (body 포털) */
+.print-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  background:
+    linear-gradient(rgba(166, 155, 197, 0.14) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(166, 155, 197, 0.14) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(160deg, #f4f0fb 0%, #ece3f6 55%, #f7e6f1 100%);
+  animation: print-overlay-in 0.25s ease-out both;
+}
+
+@keyframes print-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .print-stage {
-  --pw: min(760px, 88cqw, 72vh);
+  --pw: min(980px, 90cqw, 68vh);
   position: relative;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
-  min-height: min(68vh, 640px);
+  min-height: 0;
 }
 
 .printer3d {
@@ -1104,6 +1128,7 @@ img {
 }
 
 .print-footer {
+  flex: none;
   position: relative;
   z-index: 6;
   display: flex;
@@ -1244,8 +1269,7 @@ img {
   }
 
   .print-stage {
-    --pw: min(92cqw, 60vh);
-    min-height: 62vh;
+    --pw: min(94cqw, 56vh);
   }
 
   .screen {

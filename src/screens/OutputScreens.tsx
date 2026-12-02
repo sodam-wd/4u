@@ -1,5 +1,6 @@
 /** 인화 / 저장 화면 (ui 소유) */
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 import type { PrintScreenProps, SaveScreenProps } from '../shared/contracts';
 import type { ProgressFn, VideoOutput } from '../shared/types';
 import { Button, DownloadLink, Icon, ProgressBar, ScreenHeader } from '../ui';
@@ -26,8 +27,15 @@ export function PrintScreen({ previewUrl, onDone }: PrintScreenProps) {
   // 세로로 긴 사진(1:3)은 좁게, 2:3은 넓게
   const trackStyle = { width: `calc(var(--pw) * ${ratio !== null && ratio < 0.5 ? 0.34 : 0.56})` } as CSSProperties;
 
-  return (
-    <div className={`screen screen-center print-screen ${ready ? 'is-done' : ''}`}>
+  // 완료되면 저장 버튼으로 포커스 이동 (키보드 사용자)
+  const goRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (ready) goRef.current?.focus();
+  }, [ready]);
+
+  // 인화 중에는 바탕화면/창/작업표시줄 전체를 덮는 전체 화면 오버레이 (body로 포털)
+  return createPortal(
+    <div className={`print-screen print-overlay ${ready ? 'is-done' : ''}`} role="dialog" aria-modal="true" aria-label="인화">
       <div className="print-stage" aria-hidden="true">
         <div className="printer3d">
           <div className="printer-top" />
@@ -69,11 +77,12 @@ export function PrintScreen({ previewUrl, onDone }: PrintScreenProps) {
         <p className="lead-text" role="status" aria-live="polite">
           {ready ? '인화가 끝났어요!' : '인화하는 중…'}
         </p>
-        <Button variant="primary" size="lg" icon="next" onClick={onDone} disabled={!ready}>
+        <Button ref={goRef} variant="primary" size="lg" icon="next" onClick={onDone} disabled={!ready}>
           저장하러 가기
         </Button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

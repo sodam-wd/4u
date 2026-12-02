@@ -188,10 +188,14 @@ export function createCanvasEncoder(canvas: HTMLCanvasElement, fps: number, bits
         running = false;
       }
       return new Promise((resolve, reject) => {
+        // 정상 경로는 onstop(마지막 dataavailable 이후 발생). CPU 부하로 늦어질 수 있으므로
+        // 8초 경과 시 requestData로 flush를 재촉하고, onstop이 끝내 오지 않을 때만 30초에 강제 종료한다.
         let settled = false;
+        const timers: number[] = [];
         const done = () => {
           if (settled) return;
           settled = true;
+          timers.forEach((t) => clearTimeout(t));
           stopTracks();
           if (failed) return reject(failed);
           const type = rec.mimeType || chunks[0]?.type || mime;
@@ -199,14 +203,25 @@ export function createCanvasEncoder(canvas: HTMLCanvasElement, fps: number, bits
           if (blob.size === 0) return reject(new Error('인코딩 결과가 비어 있습니다'));
           resolve({ blob, mime: type, wallMs });
         };
-        rec.onstop = done;
+        // stop 직후 onstop보다 늦게 도착하는 dataavailable은 없지만(스펙), 구현 차이를 대비해 한 틱 양보
+        rec.onstop = () => setTimeout(done, 0);
         try {
           if (rec.state !== 'inactive') rec.stop();
           else done();
         } catch {
           done();
         }
-        setTimeout(done, 8000);
+        timers.push(
+          window.setTimeout(() => {
+            if (settled) return;
+            try {
+              if (rec.state !== 'inactive') rec.requestData();
+            } catch {
+              /* ignore */
+            }
+          }, 8000),
+          window.setTimeout(done, 30000),
+        );
       });
     },
     abort() {

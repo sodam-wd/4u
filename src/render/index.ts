@@ -105,6 +105,8 @@ export interface ResolvedWindowStyle {
   footerX?: number;
   footerY?: number;
   titleFontSize?: number;
+  /** 좁은 창 타이틀 최소 글자 크기(높이 1800 기준 8px) */
+  minTitleFontSize: number;
   showClose: boolean;
 }
 
@@ -143,6 +145,7 @@ export function resolveWindowStyle(ws: WindowStyle, scene: Scene): ResolvedWindo
     footerX: typeof ws.footerX === 'number' ? ws.footerX : undefined,
     footerY: typeof ws.footerY === 'number' ? ws.footerY : undefined,
     titleFontSize: typeof ws.titleFontSize === 'number' && ws.titleFontSize > 0 ? ws.titleFontSize : undefined,
+    minTitleFontSize: Math.max(4, Math.round(8 * s)),
     showClose: ws.showClose !== false,
   };
 }
@@ -176,14 +179,28 @@ function drawWindowFrame(ctx: CanvasRenderingContext2D, w: number, h: number, r:
   if (T > 0) {
     ctx.fillStyle = r.titleBarColor;
     ctx.fillRect(left + o, top + o, fw - 2 * o, T);
-    const fs = r.titleFontSize ?? Math.max(8, Math.round(T * 0.5));
+    // 좁은 창: 글자를 가로로 찌그러뜨리지 않고 글자 크기를 줄여 맞춤(최소 8px@1800), 그래도 넘치면 말줄임
+    let fs = r.titleFontSize ?? Math.max(8, Math.round(T * 0.5));
+    const minFs = Math.min(fs, r.minTitleFontSize);
+    const setFont = () => (ctx.font = `bold ${fs}px "Courier New", ui-monospace, monospace`);
     ctx.fillStyle = r.textColor;
-    ctx.font = `bold ${fs}px "Courier New", ui-monospace, monospace`;
     ctx.textBaseline = 'middle';
     const cy = top + o + T / 2;
     const pad = Math.max(6, Math.round(T * 0.35));
+    const avail = () => fw - 2 * o - pad * 2 - (r.showClose ? pad + ctx.measureText('x').width : 0);
+    setFont();
+    while (fs > minFs && ctx.measureText(label).width > avail()) {
+      fs -= 1;
+      setFont();
+    }
+    let text = label;
+    if (ctx.measureText(text).width > avail()) {
+      let n = label.length;
+      while (n > 0 && ctx.measureText(label.slice(0, n) + '…').width > avail()) n -= 1;
+      text = n > 0 ? label.slice(0, n) + '…' : '';
+    }
     ctx.textAlign = 'left';
-    ctx.fillText(label, left + o + pad, cy, Math.max(10, fw - 2 * o - pad * 3 - fs));
+    if (text) ctx.fillText(text, left + o + pad, cy);
     if (r.showClose) {
       ctx.textAlign = 'right';
       ctx.fillText('x', left + fw - o - pad, cy);

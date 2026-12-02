@@ -94,7 +94,16 @@ export function createRecorder(): RecordingSession {
       } catch {
         finish();
       }
-      setTimeout(finish, 5000); // 안전장치
+      // 안전장치: CPU 부하로 onstop이 늦으면 5초에 requestData로 flush 재촉, 20초에 강제 종료
+      setTimeout(() => {
+        if (done) return;
+        try {
+          if (rec.state !== 'inactive') rec.requestData();
+        } catch {
+          /* ignore */
+        }
+      }, 5000);
+      setTimeout(finish, 20000);
     });
     return stopping;
   };

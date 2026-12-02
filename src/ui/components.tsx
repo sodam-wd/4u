@@ -1,5 +1,5 @@
 /** 공통 UI 조각 (ui 소유) */
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { assetUrl, loadImages, versionedAssetUrl } from '../shared/assets';
 
 export type UiIconName =
@@ -24,21 +24,19 @@ export function Icon({ name, size = 22, className }: { name: UiIconName; size?: 
 
 type Variant = 'primary' | 'chrome' | 'ghost';
 
-export function Button({
-  icon,
-  variant = 'chrome',
-  size = 'md',
-  children,
-  className,
-  ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { icon?: UiIconName; variant?: Variant; size?: 'md' | 'lg' }) {
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { icon?: UiIconName; variant?: Variant; size?: 'md' | 'lg' };
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { icon, variant = 'chrome', size = 'md', children, className, ...rest },
+  ref,
+) {
   return (
-    <button type="button" className={`btn btn-${variant} btn-${size} ${className ?? ''}`} {...rest}>
+    <button ref={ref} type="button" className={`btn btn-${variant} btn-${size} ${className ?? ''}`} {...rest}>
       {icon && <Icon name={icon} size={size === 'lg' ? 28 : 20} />}
       {children && <span>{children}</span>}
     </button>
   );
-}
+});
 
 /** 다운로드 링크(실제 a[download]) */
 export function DownloadLink({ href, filename, children }: { href: string; filename: string; children: ReactNode }) {
