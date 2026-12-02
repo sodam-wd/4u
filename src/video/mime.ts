@@ -30,6 +30,21 @@ export function pickMime(): string | null {
   return cached;
 }
 
+/** 인코딩 재시도용 대안 MIME: 다른 컨테이너(MP4↔WebM) 중 지원되는 첫 후보. 없으면 null */
+export function alternateMime(current: string): string | null {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return null;
+  const wantMp4 = !/mp4/i.test(current);
+  for (const m of CANDIDATES) {
+    if (/mp4/i.test(m) !== wantMp4) continue;
+    try {
+      if (MediaRecorder.isTypeSupported(m)) return m;
+    } catch {
+      /* 다음 후보 */
+    }
+  }
+  return null;
+}
+
 /** 실제 Blob MIME 기준 확장자 */
 export function extForMime(mime: string): 'mp4' | 'webm' {
   return /mp4/i.test(mime) ? 'mp4' : 'webm';

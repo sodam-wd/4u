@@ -3,6 +3,7 @@ import {
   createCanvasEncoder,
   createHiddenVideo,
   destroyVideo,
+  EmptyEncodingError,
   friendlyError,
   loadVideo,
   seekTo,
@@ -10,7 +11,7 @@ import {
   toOutput,
   type CanvasEncoder,
 } from './media';
-import { even, isConstrainedDevice } from './mime';
+import { alternateMime, even, isConstrainedDevice, pickMime } from './mime';
 import { recordStats } from './stats';
 
 export interface TimelapseOptions {
@@ -29,6 +30,24 @@ const STALL_MS = 12000;
  * 인코딩한다 → 결과 파일 자체의 길이가 원본/speed가 된다(재생 속도 메타 변경 아님).
  */
 export async function makeTimelapse(rec: RecordingResult, opts: TimelapseOptions): Promise<VideoOutput> {
+  const baseCap = isConstrainedDevice() ? 720 : 1280;
+  const first = pickMime();
+  try {
+    return await encodeTimelapse(rec, opts, first, baseCap);
+  } catch (err) {
+    // CPU 부족으로 인코더가 프레임을 못 낸 경우 1회 자동 재시도: 다른 컨테이너 + 낮은 해상도
+    if (!(err instanceof EmptyEncodingError)) throw err;
+    console.warn('[video] timelapse empty encoding, retrying with fallback');
+    return encodeTimelapse(rec, opts, (first && alternateMime(first)) || first, Math.round(baseCap * 0.5));
+  }
+}
+
+async function encodeTimelapse(
+  rec: RecordingResult,
+  opts: TimelapseOptions,
+  mimeChoice: string | null,
+  cap: number,
+): Promise<VideoOutput> {
   const speed = Math.min(16, Math.max(1, opts.speed || 4));
   const onProgress = opts.onProgress ?? (() => {});
   const mirror = opts.mirror ?? true;
@@ -42,7 +61,6 @@ export async function makeTimelapse(rec: RecordingResult, opts: TimelapseOptions
     await seekTo(v, 0);
     const vw = v.videoWidth || rec.width || 1280;
     const vh = v.videoHeight || rec.height || 720;
-    const cap = isConstrainedDevice() ? 720 : 1280;
     const scale = Math.min(1, cap / Math.max(vw, vh));
     const canvas = document.createElement('canvas');
     canvas.width = even(vw * scale);
@@ -61,11 +79,12 @@ export async function makeTimelapse(rec: RecordingResult, opts: TimelapseOptions
     draw();
 
     const bps = Math.round(canvas.width * canvas.height * FPS * 0.12);
-    encoder = createCanvasEncoder(canvas, FPS, Math.min(8_000_000, Math.max(2_000_000, bps)));
+    encoder = createCanvasEncoder(canvas, FPS, Math.min(8_000_000, Math.max(2_000_000, bps)), mimeChoice);
 
     v.playbackRate = speed;
     v.defaultPlaybackRate = speed;
-    encoder.start();
+    await encoder.start();
+    draw();
 
     await new Promise<void>((resolve, reject) => {
       let lastT = -1;
@@ -123,6 +142,7 @@ export async function makeTimelapse(rec: RecordingResult, opts: TimelapseOptions
     onProgress(1);
     return out;
   } catch (err) {
+    if (err instanceof EmptyEncodingError) throw err;
     throw friendlyError(err);
   } finally {
     loopRef.stop?.();

@@ -5,6 +5,7 @@ import {
   createCanvasEncoder,
   createHiddenVideo,
   destroyVideo,
+  EmptyEncodingError,
   friendlyError,
   loadVideo,
   seekTo,
@@ -12,7 +13,7 @@ import {
   toOutput,
   type CanvasEncoder,
 } from './media';
-import { even, isConstrainedDevice } from './mime';
+import { alternateMime, even, isConstrainedDevice, pickMime } from './mime';
 import { recordStats } from './stats';
 
 export interface FourCutOptions {
@@ -70,11 +71,34 @@ export async function makeMovingFourCut(
   photos: CapturedPhoto[],
   opts: FourCutOptions = {},
 ): Promise<VideoOutput> {
+  const constrained = isConstrainedDevice();
+  const first = pickMime();
+  const base = { frameCap: constrained ? 640 : 960, outCap: constrained ? 960 : 1440 };
+  try {
+    return await encodeFourCut(rec, scene, photos, opts, first, base);
+  } catch (err) {
+    // CPU 부족으로 인코더가 프레임을 못 낸 경우 1회 자동 재시도: 다른 컨테이너 + 낮은 해상도
+    if (!(err instanceof EmptyEncodingError)) throw err;
+    console.warn('[video] moving four-cut empty encoding, retrying with fallback');
+    return encodeFourCut(rec, scene, photos, opts, (first && alternateMime(first)) || first, {
+      frameCap: Math.round(base.frameCap * 0.6),
+      outCap: Math.round(base.outCap * 0.6),
+    });
+  }
+}
+
+async function encodeFourCut(
+  rec: RecordingResult,
+  scene: Scene,
+  photos: CapturedPhoto[],
+  opts: FourCutOptions,
+  mimeChoice: string | null,
+  caps: { frameCap: number; outCap: number },
+): Promise<VideoOutput> {
   const onProgress = opts.onProgress ?? (() => {});
   const mirror = opts.mirror ?? MIRROR_OUTPUT;
   const loops = Math.max(1, Math.min(6, Math.round(opts.loops ?? 3)));
   const wantClip = Math.min(3, Math.max(2, opts.clipSeconds ?? 2.5));
-  const constrained = isConstrainedDevice();
   const url = URL.createObjectURL(rec.blob);
   const slots: Slot[] = [];
   let encoder: CanvasEncoder | null = null;
@@ -94,7 +118,7 @@ export async function makeMovingFourCut(
 
     // 원본 길이(첫 video로 확인)
     let duration = rec.durationMs / 1000;
-    const frameCap = constrained ? 640 : 960;
+    const frameCap = caps.frameCap;
     for (const photo of targets) {
       const offMs =
         photo.shotIndex !== undefined && Number.isFinite(rec.shutterOffsets[photo.shotIndex])
@@ -131,7 +155,7 @@ export async function makeMovingFourCut(
     }
 
     // 출력 캔버스(장면 비율 유지, 해상도 상한)
-    const outCap = constrained ? 960 : 1440;
+    const outCap = caps.outCap;
     const scale = Math.min(1, outCap / Math.max(scene.width, scene.height));
     const canvas = document.createElement('canvas');
     canvas.width = even(scene.width * scale);
@@ -177,15 +201,17 @@ export async function makeMovingFourCut(
     };
 
     const bps = Math.round(canvas.width * canvas.height * FPS * 0.15);
-    encoder = createCanvasEncoder(canvas, FPS, Math.min(10_000_000, Math.max(3_000_000, bps)));
+    encoder = createCanvasEncoder(canvas, FPS, Math.min(10_000_000, Math.max(3_000_000, bps)), mimeChoice);
     const enc = encoder;
 
     for (let loop = 0; loop < loops; loop++) {
       await Promise.all(slots.map((s) => seekTo(s.video, s.start)));
       sceneTime = loop * clip;
       render();
-      if (loop === 0) enc.start();
-      else enc.resume();
+      if (loop === 0) {
+        await enc.start();
+        render();
+      } else enc.resume();
 
       await new Promise<void>((resolve, reject) => {
         let lastSum = -1;
@@ -255,6 +281,7 @@ export async function makeMovingFourCut(
     onProgress(1);
     return out;
   } catch (err) {
+    if (err instanceof EmptyEncodingError) throw err;
     throw friendlyError(err);
   } finally {
     loopRef.stop?.();

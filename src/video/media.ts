@@ -113,7 +113,8 @@ export async function measureDurationMs(blob: Blob): Promise<number | null> {
 type FrameCb = () => void;
 
 /**
- * 렌더 루프: requestAnimationFrame 기반, 백그라운드 탭에서는 setTimeout 폴백.
+ * 렌더 루프: requestAnimationFrame과 타이머(40ms)를 함께 걸고 먼저 오는 쪽으로 진행한다.
+ * CPU 부하/헤드리스/저사양 기기에서 rAF가 굶어도 그리기가 멈추지 않게 한다(백그라운드 탭 포함).
  * 반환 함수로 해제.
  */
 export function startLoop(cb: FrameCb): () => void {
@@ -122,13 +123,15 @@ export function startLoop(cb: FrameCb): () => void {
   let stopped = false;
   const tick = () => {
     if (stopped) return;
+    cancelAnimationFrame(raf);
+    clearTimeout(timer);
     cb();
     schedule();
   };
   const schedule = () => {
     if (stopped) return;
-    if (typeof document !== 'undefined' && document.hidden) timer = window.setTimeout(tick, 33);
-    else raf = requestAnimationFrame(tick);
+    if (typeof document === 'undefined' || !document.hidden) raf = requestAnimationFrame(tick);
+    timer = window.setTimeout(tick, 40);
   };
   schedule();
   return () => {
@@ -138,17 +141,32 @@ export function startLoop(cb: FrameCb): () => void {
   };
 }
 
+/** 인코더가 프레임을 하나도 내보내지 못함(CPU 부족 등). 호출자는 다른 MIME/작은 해상도로 재시도할 수 있다 */
+export class EmptyEncodingError extends Error {
+  constructor() {
+    super('인코딩 결과가 비어 있습니다');
+    this.name = 'EmptyEncodingError';
+  }
+}
+
 /** canvas → MediaRecorder 인코더. pause/resume 지원. */
 export interface CanvasEncoder {
-  start(): void;
+  /** 녹화 시작. recorder의 start 이벤트(최대 2초)까지 기다린다 */
+  start(): Promise<void>;
+  readonly mime: string;
   pause(): void;
   resume(): void;
   finish(): Promise<{ blob: Blob; mime: string; wallMs: number }>;
   abort(): void;
 }
 
-export function createCanvasEncoder(canvas: HTMLCanvasElement, fps: number, bitsPerSecond: number): CanvasEncoder {
-  const mime = pickMime();
+export function createCanvasEncoder(
+  canvas: HTMLCanvasElement,
+  fps: number,
+  bitsPerSecond: number,
+  mimeOverride?: string | null,
+): CanvasEncoder {
+  const mime = mimeOverride || pickMime();
   if (!mime) throw new Error('이 브라우저는 영상 저장을 지원하지 않습니다');
   const stream = canvas.captureStream(fps);
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitsPerSecond });
@@ -157,18 +175,30 @@ export function createCanvasEncoder(canvas: HTMLCanvasElement, fps: number, bits
   let segStart = 0;
   let running = false;
   let failed: Error | null = null;
+  let onChunk: (() => void) | null = null;
   rec.ondataavailable = (e) => {
-    if (e.data && e.data.size > 0) chunks.push(e.data);
+    if (e.data && e.data.size > 0) {
+      chunks.push(e.data);
+      onChunk?.();
+    }
   };
   rec.onerror = (e) => {
     failed = new Error('영상 인코딩 오류: ' + String((e as { error?: unknown }).error ?? ''));
   };
   const stopTracks = () => stream.getTracks().forEach((t) => t.stop());
   return {
+    mime,
     start() {
-      rec.start(1000);
-      segStart = performance.now();
-      running = true;
+      return new Promise<void>((resolve) => {
+        const t = window.setTimeout(resolve, 2000);
+        rec.onstart = () => {
+          clearTimeout(t);
+          resolve();
+        };
+        rec.start(1000);
+        segStart = performance.now();
+        running = true;
+      });
     },
     pause() {
       if (!running) return;
@@ -187,45 +217,71 @@ export function createCanvasEncoder(canvas: HTMLCanvasElement, fps: number, bits
         wallMs += performance.now() - segStart;
         running = false;
       }
-      return new Promise((resolve, reject) => {
-        // 정상 경로는 onstop(마지막 dataavailable 이후 발생). CPU 부하로 늦어질 수 있으므로
-        // 8초 경과 시 requestData로 flush를 재촉하고, onstop이 끝내 오지 않을 때만 30초에 강제 종료한다.
-        let settled = false;
-        const timers: number[] = [];
-        const done = () => {
-          if (settled) return;
-          settled = true;
-          timers.forEach((t) => clearTimeout(t));
-          stopTracks();
-          if (failed) return reject(failed);
-          const type = rec.mimeType || chunks[0]?.type || mime;
-          const blob = new Blob(chunks, { type });
-          if (blob.size === 0) return reject(new Error('인코딩 결과가 비어 있습니다'));
-          resolve({ blob, mime: type, wallMs });
-        };
-        // stop 직후 onstop보다 늦게 도착하는 dataavailable은 없지만(스펙), 구현 차이를 대비해 한 틱 양보
-        rec.onstop = () => setTimeout(done, 0);
-        try {
-          if (rec.state !== 'inactive') rec.stop();
-          else done();
-        } catch {
-          done();
-        }
-        timers.push(
-          window.setTimeout(() => {
-            if (settled) return;
+      // 아직 받은 데이터가 없으면(짧은 인코딩 + CPU 부족) stop 전에 flush를 요청하고 최대 3초 기다린다
+      const waitFirstChunk = (): Promise<void> =>
+        chunks.length > 0 || rec.state === 'inactive'
+          ? Promise.resolve()
+          : new Promise<void>((resolve) => {
+              const t = window.setTimeout(() => {
+                onChunk = null;
+                resolve();
+              }, 3000);
+              onChunk = () => {
+                clearTimeout(t);
+                onChunk = null;
+                resolve();
+              };
+              try {
+                rec.requestData(); // paused 상태에서도 허용(재개하면 정지 화면이 길이에 더해지므로 재개하지 않음)
+              } catch {
+                clearTimeout(t);
+                onChunk = null;
+                resolve();
+              }
+            });
+      return waitFirstChunk().then(
+        () =>
+          new Promise((resolve, reject) => {
+            // 정상 경로는 onstop(마지막 dataavailable 이후 발생). CPU 부하로 늦어질 수 있으므로
+            // 8초 경과 시 requestData로 flush를 재촉하고, onstop이 끝내 오지 않을 때만 30초에 강제 종료한다.
+            let settled = false;
+            const timers: number[] = [];
+            const done = () => {
+              if (settled) return;
+              settled = true;
+              timers.forEach((t) => clearTimeout(t));
+              stopTracks();
+              if (failed) return reject(failed);
+              const type = rec.mimeType || chunks[0]?.type || mime;
+              const blob = new Blob(chunks, { type });
+              if (blob.size === 0) return reject(new EmptyEncodingError());
+              resolve({ blob, mime: type, wallMs });
+            };
+            // stop 직후 onstop보다 늦게 도착하는 dataavailable은 없지만(스펙), 구현 차이를 대비해 한 틱 양보
+            rec.onstop = () => setTimeout(done, 0);
             try {
-              if (rec.state !== 'inactive') rec.requestData();
+              if (rec.state !== 'inactive') rec.stop();
+              else done();
             } catch {
-              /* ignore */
+              done();
             }
-          }, 8000),
-          window.setTimeout(done, 30000),
-        );
-      });
+            timers.push(
+              window.setTimeout(() => {
+                if (settled) return;
+                try {
+                  if (rec.state !== 'inactive') rec.requestData();
+                } catch {
+                  /* ignore */
+                }
+              }, 8000),
+              window.setTimeout(done, 30000),
+            );
+          }),
+      );
     },
     abort() {
       running = false;
+      onChunk = null;
       rec.ondataavailable = null;
       rec.onstop = null;
       try {
