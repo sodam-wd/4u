@@ -1,8 +1,7 @@
 /** 인화 / 저장 화면 (ui 소유) */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { PrintScreenProps, SaveScreenProps } from '../shared/contracts';
 import type { ProgressFn, VideoOutput } from '../shared/types';
-import { assetUrl } from '../shared/assets';
 import { Button, DownloadLink, Icon, ProgressBar, ScreenHeader } from '../ui';
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -10,33 +9,70 @@ const PRINT_MS = 3600;
 
 export function PrintScreen({ previewUrl, onDone }: PrintScreenProps) {
   const [ready, setReady] = useState(reducedMotion);
+  /** 사진 가로/세로 비율 (용지 폭 결정) */
+  const [ratio, setRatio] = useState<number | null>(null);
+  // 안전장치: animationend가 오지 않아도 완료 처리 (이미지 로드 후 시작)
+  useEffect(() => {
+    if (ready || ratio === null) return;
+    const id = window.setTimeout(() => setReady(true), PRINT_MS + 800);
+    return () => window.clearTimeout(id);
+  }, [ready, ratio]);
   useEffect(() => {
     if (ready) return;
-    const id = window.setTimeout(() => setReady(true), PRINT_MS + 300);
+    const id = window.setTimeout(() => setReady(true), PRINT_MS + 4000);
     return () => window.clearTimeout(id);
   }, [ready]);
 
+  // 세로로 긴 사진(1:3)은 좁게, 2:3은 넓게
+  const trackStyle = { width: `calc(var(--pw) * ${ratio !== null && ratio < 0.5 ? 0.34 : 0.56})` } as CSSProperties;
+
   return (
-    <div className="screen screen-center print-screen">
-      <div className="printer" aria-hidden="true">
-        <img className="printer-body" src={assetUrl('assets/svg/printing/printer.svg')} alt="" width={320} height={190} draggable={false} />
-        <div className="printer-slot">
+    <div className={`screen screen-center print-screen ${ready ? 'is-done' : ''}`}>
+      <div className="print-stage" aria-hidden="true">
+        <div className="printer3d">
+          <div className="printer-top" />
+          <div className="printer-body3d">
+            <span className="printer-brand">4U PRINT</span>
+            <div className="printer-panel">
+              <span className="printer-screen" />
+              <span className="printer-led" />
+              <span className="printer-btn" />
+            </div>
+            <span className="printer-mouth" />
+          </div>
+          <div className="printer-feet">
+            <span />
+            <span />
+          </div>
+        </div>
+        <div className="paper-track" style={trackStyle}>
           <img
             className="print-paper"
             src={previewUrl}
             alt=""
-            onAnimationEnd={() => setReady(true)}
-            style={{ animationDuration: `${PRINT_MS}ms` }}
+            onLoad={(e) => {
+              const im = e.currentTarget;
+              if (im.naturalWidth && im.naturalHeight) setRatio(im.naturalWidth / im.naturalHeight);
+            }}
+            onAnimationEnd={() => window.setTimeout(() => setReady(true), 400)}
+            style={{ animationDuration: `${PRINT_MS}ms`, animationName: ratio === null ? 'none' : undefined }}
             draggable={false}
           />
         </div>
+        {ready && (
+          <div className="print-reveal">
+            <img src={previewUrl} alt="" draggable={false} />
+          </div>
+        )}
       </div>
-      <p className="lead-text" role="status" aria-live="polite">
-        {ready ? '인화가 끝났어요!' : '인화하는 중…'}
-      </p>
-      <Button variant="primary" size="lg" icon="next" onClick={onDone} disabled={!ready}>
-        저장하러 가기
-      </Button>
+      <div className="print-footer">
+        <p className="lead-text" role="status" aria-live="polite">
+          {ready ? '인화가 끝났어요!' : '인화하는 중…'}
+        </p>
+        <Button variant="primary" size="lg" icon="next" onClick={onDone} disabled={!ready}>
+          저장하러 가기
+        </Button>
+      </div>
     </div>
   );
 }

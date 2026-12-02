@@ -223,13 +223,35 @@ export interface StickerLayer extends LayerBase {
 
 export type Layer = PhotoLayer | StickerLayer;
 
+/** 프레임 브랜딩(로고/이름 + 날짜). renderScene이 그리며, 위치/스타일은 editor/render 소유 */
+export interface SceneBrand {
+  /** 예: '4U.exe' */
+  name: string;
+  /** 표시용 날짜 문자열. 예: '2026.12.01' */
+  date: string;
+  /** 선택: 브랜드 블록 중심 좌표(scene px)와 이름 글자 크기. 없으면 renderScene이 기본 규칙으로 계산 */
+  x?: number;
+  y?: number;
+  size?: number;
+}
+
 export interface Scene {
   width: number;
   height: number;
   background: SceneBackground;
   windowStyle?: WindowStyle;
+  /** 없으면 브랜딩 생략 */
+  brand?: SceneBrand;
   layers: Layer[];
 }
+
+/** 브랜드 날짜 표기 YYYY.MM.DD (로컬 시간) */
+export function formatBrandDate(d: Date = new Date()): string {
+  const p = (v: number) => String(v).padStart(2, '0');
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
+}
+
+export const BRAND_NAME = '4U.exe';
 
 /**
  * renderScene 입력 미디어. 없는 키는 그리지 않는다(누락 장식 숨김).

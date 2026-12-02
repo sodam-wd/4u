@@ -2,12 +2,16 @@
  * 템플릿 미리보기 (ui 소유). catalog 좌표를 viewBox 그대로 SVG로 그린다.
  * - 배경: primary → fallbackSvg → fallbackColor (로드 성공한 것만)
  * - 장식: 로드 성공한 sticker만 표시(보류 PNG 미존재 시 숨김, 깨진 이미지 노출 없음)
- * - 사진 슬롯은 자리 표시(PHOTO n)
+ * - 사진 슬롯은 흰 빈 네모(글자/색 없음)
+ * - 브랜드(4U.exe + 오늘 날짜): editor/render의 BrandLayout을 그대로 SVG로 그림 (실제 출력과 같은 자리)
  */
-import type { Collection, Template, WindowStyle } from '../shared/types';
+import { useEffect, useMemo, useState } from 'react';
+import { FORMATS, type Collection, type Template, type WindowStyle } from '../shared/types';
+import { brandLayout, type BrandLayout } from '../render';
+import { alignSlots, collectionBackground, formatTemplate, freeSceneBrand, templateBrandLayout } from '../editor/compose';
 import { useLoadedPaths, versionedAssetUrl } from './components';
 
-const SLOT_FILLS = ['#dac8c0', '#c2d2c8', '#c9c6dc', '#e0d2b8'];
+const SLOT_FILL = '#ffffff';
 
 export interface TemplatePreviewProps {
   collection: Collection;
@@ -59,6 +63,94 @@ function PixelFrame({ ws, H, x, y, w, h, i, fill }: { ws: WindowStyle; H: number
   );
 }
 
+/** 미리보기 브랜드 배치: template=composeTemplateScene과 동일, background=FreeEditor 시작 상태와 동일 */
+function useBrandLayout(collection: Collection, template: Template, variant: 'template' | 'background'): BrandLayout | null {
+  return useMemo(() => {
+    try {
+      if (variant === 'template') return templateBrandLayout(collection, template);
+      const format = FORMATS[template.layoutId] ?? { id: template.layoutId, label: '', width: template.width, height: template.height };
+      const bg = collectionBackground(collection);
+      // FreeEditor와 동일: 규격 템플릿(formatTemplate)의 창 스타일
+      const ftWs = formatTemplate(collection, format)?.windowStyle;
+      const windowStyle = ftWs ? { ...ftWs } : undefined;
+      const sceneBrand = freeSceneBrand(format, alignSlots(collection, format), bg.color, windowStyle);
+      return brandLayout({ width: format.width, height: format.height, background: bg, windowStyle, brand: sceneBrand, layers: [] });
+    } catch {
+      return null;
+    }
+  }, [collection, template, variant]);
+}
+
+/** 배경 원본 크기 캐시 (SVG는 viewBox, 래스터는 natural 크기) */
+const bgSizeCache = new Map<string, Promise<{ w: number; h: number } | null>>();
+
+function readBgSize(path: string): Promise<{ w: number; h: number } | null> {
+  let pr = bgSizeCache.get(path);
+  if (!pr) {
+    const url = versionedAssetUrl(path);
+    pr = (async () => {
+      if (/\.svg(\?|$)/i.test(path)) {
+        try {
+          const txt = await (await fetch(url)).text();
+          const m = /<svg[^>]*\bviewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(txt);
+          if (m && +m[1] > 0 && +m[2] > 0) return { w: +m[1], h: +m[2] };
+        } catch {
+          /* 아래 이미지 크기로 */
+        }
+      }
+      return new Promise<{ w: number; h: number } | null>((resolve) => {
+        const im = new Image();
+        im.onload = () => resolve(im.naturalWidth > 0 && im.naturalHeight > 0 ? { w: im.naturalWidth, h: im.naturalHeight } : null);
+        im.onerror = () => resolve(null);
+        im.src = url;
+      });
+    })();
+    bgSizeCache.set(path, pr);
+  }
+  return pr;
+}
+
+/**
+ * 배경 cover 박스. Chromium은 viewBox만 있는 SVG를 <image preserveAspectRatio="slice">로 채우지 않으므로
+ * 원본 비율로 직접 cover 박스를 계산한다(바깥 svg가 viewBox 밖을 잘라냄). editor drawBackground cover와 동일.
+ */
+function useCoverBox(path: string | undefined, W: number, H: number) {
+  const [size, setSize] = useState<{ path: string; w: number; h: number } | null>(null);
+  useEffect(() => {
+    if (!path) return;
+    let alive = true;
+    readBgSize(path).then((sz) => alive && sz && setSize({ path, ...sz }));
+    return () => {
+      alive = false;
+    };
+  }, [path]);
+  if (!path || !size || size.path !== path) return { x: 0, y: 0, width: W, height: H };
+  const k = Math.max(W / size.w, H / size.h);
+  const width = size.w * k;
+  const height = size.h * k;
+  return { x: (W - width) / 2, y: (H - height) / 2, width, height };
+}
+
+const anchor = (a: 'center' | 'left') => (a === 'center' ? 'middle' : 'start');
+
+/** render drawBrand와 같은 글꼴/색/기준선(middle)으로 SVG 텍스트 */
+function BrandText({ L }: { L: BrandLayout }) {
+  return (
+    <g aria-hidden="true">
+      {L.name && (
+        <text x={L.nameX} y={L.nameY} textAnchor={anchor(L.nameAlign)} dominantBaseline="central" style={{ font: L.nameFont }} fill={L.nameColor}>
+          {L.name}
+        </text>
+      )}
+      {L.date && (
+        <text x={L.dateX} y={L.dateY} textAnchor={anchor(L.dateAlign)} dominantBaseline="central" style={{ font: L.dateFont }} fill={L.dateColor}>
+          {L.date}
+        </text>
+      )}
+    </g>
+  );
+}
+
 export function TemplatePreview({ collection, template, variant, className }: TemplatePreviewProps) {
   const { width: W, height: H } = template;
   const bg = collection.background;
@@ -66,7 +158,9 @@ export function TemplatePreview({ collection, template, variant, className }: Te
   const decoPaths = variant === 'template' ? template.decorations.map((d) => stickerPath.get(d.assetId)) : [];
   const loaded = useLoadedPaths([bg.primary, bg.fallbackSvg, ...decoPaths]);
   const bgPath = loaded ? [bg.primary, bg.fallbackSvg].find((p) => p && loaded.has(p)) : undefined;
+  const cover = useCoverBox(bgPath, W, H);
   const ws = template.windowStyle;
+  const brand = useBrandLayout(collection, template, variant);
 
   type Item = { z: number; key: string; node: JSX.Element };
   const items: Item[] = [];
@@ -74,20 +168,16 @@ export function TemplatePreview({ collection, template, variant, className }: Te
     template.photoSlots.forEach((sl, i) => {
       const cx = sl.x + sl.w / 2;
       const cy = sl.y + sl.h / 2;
-      const fill = SLOT_FILLS[i % 4];
       items.push({
         z: sl.z,
         key: `slot${i}`,
         node: (
           <g transform={sl.rotation ? `rotate(${sl.rotation} ${cx} ${cy})` : undefined}>
             {ws?.kind === 'pixel-diary' ? (
-              <PixelFrame ws={ws} H={H} x={sl.x} y={sl.y} w={sl.w} h={sl.h} i={i} fill={fill} />
+              <PixelFrame ws={ws} H={H} x={sl.x} y={sl.y} w={sl.w} h={sl.h} i={i} fill={SLOT_FILL} />
             ) : (
-              <rect x={sl.x} y={sl.y} width={sl.w} height={sl.h} fill={fill} opacity={0.92} />
+              <rect x={sl.x} y={sl.y} width={sl.w} height={sl.h} fill={SLOT_FILL} stroke="#514263" strokeOpacity={0.12} strokeWidth={1} vectorEffect="non-scaling-stroke" />
             )}
-            <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" fontFamily="monospace" fontWeight="700" fontSize={Math.min(sl.w, sl.h) * 0.12} fill="#6b6170">
-              PHOTO {i + 1}
-            </text>
           </g>
         ),
       });
@@ -119,22 +209,11 @@ export function TemplatePreview({ collection, template, variant, className }: Te
   return (
     <svg className={`tpl-preview ${className ?? ''}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${collection.name} 미리보기`} preserveAspectRatio="xMidYMid meet">
       <rect width={W} height={H} fill={bg.fallbackColor ?? '#ffffff'} />
-      {bgPath && <image href={versionedAssetUrl(bgPath)} width={W} height={H} preserveAspectRatio="xMidYMid slice" />}
+      {bgPath && <image href={versionedAssetUrl(bgPath)} x={cover.x} y={cover.y} width={cover.width} height={cover.height} preserveAspectRatio="none" />}
       {items.map((it) => (
         <g key={it.key}>{it.node}</g>
       ))}
-      {variant === 'template' && ws?.kind === 'pixel-diary' && typeof ws.footerText === 'string' && (
-        <text
-          x={W / 2}
-          y={H - n(ws.footerBottom, Math.round(52 * (H / 1800)))}
-          textAnchor="middle"
-          fontFamily="'Courier New', monospace"
-          fontSize={n(ws.footerSize, Math.round(40 * (H / 1800)))}
-          fill={s(ws.footerColor, '#557a70')}
-        >
-          {ws.footerText}
-        </text>
-      )}
+      {brand && <BrandText L={brand} />}
     </svg>
   );
 }

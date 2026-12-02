@@ -8,7 +8,7 @@
  * - MediaMap에 없는 키는 그리지 않는다(누락 장식 숨김). 배경 이미지가 없으면 background.color
  * - media.photos[photoId]에 video 요소를 넣으면 현재 프레임을 그린다(데이터 없으면 생략)
  */
-import { loadImage, loadImages } from '../shared/assets';
+import { isSafeAssetPath, loadImage, loadImages, versionedAssetUrl } from '../shared/assets';
 import type {
   CapturedPhoto,
   CropRect,
@@ -211,6 +211,267 @@ function drawFooter(ctx: CanvasRenderingContext2D, scene: Scene, r: ResolvedWind
   ctx.restore();
 }
 
+// ───────────── 프레임 브랜딩 (Scene.brand) ─────────────
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * 브랜드 배치 결과(scene px). TemplatePreview(SVG)도 이 값을 그대로 쓴다.
+ * - kind 'stack': 이름(위) + 날짜(아래) 2줄, 가운데 정렬
+ * - kind 'inline': "이름  날짜" 한 줄, 왼쪽 정렬 두 조각(블록 전체는 가운데)
+ * - kind 'footer': Pixel Diary. windowStyle.footerText(빈 문자열이면 brand.name)를 기존 footer 자리/스타일로,
+ *   날짜는 그 아래 작은 줄
+ * 텍스트 y는 모두 textBaseline 'middle'(SVG dominant-baseline="central") 기준. x는 textAlign 기준.
+ */
+export interface BrandLayout {
+  kind: 'stack' | 'inline' | 'footer';
+  name: string;
+  date: string;
+  nameX: number;
+  nameY: number;
+  nameAlign: 'center' | 'left';
+  nameSize: number;
+  /** canvas font 문자열 */
+  nameFont: string;
+  nameColor: string;
+  dateX: number;
+  dateY: number;
+  dateAlign: 'center' | 'left';
+  dateSize: number;
+  dateFont: string;
+  dateColor: string;
+  /** 충돌 판정에 쓴 블록 경계(여백 제외) */
+  box: Rect;
+}
+
+export const BRAND_NAME_FONT = 'Arial, "Helvetica Neue", sans-serif';
+export const BRAND_DATE_FONT = '"Courier New", ui-monospace, monospace';
+/** 글자 폭 추정 계수(측정 없이 결정적으로 배치 → canvas/SVG 동일 결과) */
+const NAME_CH = 0.64;
+const DATE_CH = 0.6;
+
+/** 블록 중심(cx, cy)과 이름 크기 S로 stack/inline 레이아웃 생성 */
+function makeBrandBlock(
+  kind: 'stack' | 'inline',
+  name: string,
+  date: string,
+  cx: number,
+  cy: number,
+  S: number,
+  colors: { name: string; date: string },
+): BrandLayout {
+  const nameSize = Math.round(S);
+  const nameW = nameSize * NAME_CH * name.length;
+  const base = {
+    name,
+    date,
+    nameSize,
+    nameFont: `italic 900 ${nameSize}px ${BRAND_NAME_FONT}`,
+    nameColor: colors.name,
+    dateColor: colors.date,
+  };
+  if (kind === 'stack') {
+    const dateSize = Math.max(8, Math.round(S * 0.42));
+    const gap = Math.round(S * 0.14);
+    const h = nameSize + gap + dateSize;
+    const w = Math.max(nameW, dateSize * DATE_CH * date.length);
+    const top = cy - h / 2;
+    return {
+      ...base,
+      kind,
+      nameX: cx,
+      nameY: top + nameSize / 2,
+      nameAlign: 'center',
+      dateX: cx,
+      dateY: top + nameSize + gap + dateSize / 2,
+      dateAlign: 'center',
+      dateSize,
+      dateFont: `bold ${dateSize}px ${BRAND_DATE_FONT}`,
+      box: { x: cx - w / 2, y: top, w, h },
+    };
+  }
+  const dateSize = Math.max(8, Math.round(S * 0.56));
+  const gap = Math.round(S * 0.45);
+  const dateW = dateSize * DATE_CH * date.length;
+  const w = nameW + gap + dateW;
+  const left = cx - w / 2;
+  return {
+    ...base,
+    kind,
+    nameX: left,
+    nameY: cy,
+    nameAlign: 'left',
+    dateX: left + nameW + gap,
+    dateY: cy + Math.round(S * 0.06),
+    dateAlign: 'left',
+    dateSize,
+    dateFont: `bold ${dateSize}px ${BRAND_DATE_FONT}`,
+    box: { x: left, y: cy - nameSize / 2, w, h: nameSize },
+  };
+}
+
+function hexLuminance(hex: string): number | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  const v = m[1].length === 3 ? m[1].split('').map((c) => c + c).join('') : m[1];
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** 배경색(scene.background.color) 밝기에 따른 브랜드 색 */
+export function brandColors(bgColor: string): { name: string; date: string } {
+  const l = hexLuminance(bgColor || '#ffffff');
+  if (l !== null && l < 0.45) return { name: '#f4eefa', date: '#d8cfe4' };
+  return { name: '#4b3f5e', date: '#5f5373' };
+}
+
+/** 회전된 박스의 축 정렬 경계 */
+export function rotatedBounds(x: number, y: number, w: number, h: number, rotation: number): Rect {
+  const a = (rotation * Math.PI) / 180;
+  const c = Math.abs(Math.cos(a));
+  const s = Math.abs(Math.sin(a));
+  const bw = w * c + h * s;
+  const bh = w * s + h * c;
+  return { x: x + w / 2 - bw / 2, y: y + h / 2 - bh / 2, w: bw, h: bh };
+}
+
+const intersects = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/** scene 레이어(사진=창 프레임 포함, 장식)의 축 정렬 경계 */
+export function layerObstacles(scene: Scene): Rect[] {
+  const ws = scene.windowStyle?.kind === 'pixel-diary' ? resolveWindowStyle(scene.windowStyle, scene) : null;
+  const ins = ws ? windowFrameInsets(ws) : null;
+  return scene.layers.map((l) => {
+    if (l.kind === 'photo' && ins) {
+      // 프레임은 비대칭 → 보수적으로 중심 대칭 확장 후 회전 경계
+      const ex = Math.max(ins.left, ins.right);
+      const ey = Math.max(ins.top, ins.bottom);
+      return rotatedBounds(l.x - ex, l.y - ey, l.w + 2 * ex, l.h + 2 * ey, l.rotation);
+    }
+    return rotatedBounds(l.x, l.y, l.w, l.h, l.rotation);
+  });
+}
+
+/** 기본 이름 크기(scene 높이 1800 기준 44px) */
+export const brandBaseSize = (height: number) => Math.round(44 * (height / 1800));
+
+/**
+ * 장애물과 겹치지 않는 하단 브랜드 자리 탐색.
+ * 후보 우선순위: stack 1.0 → stack 0.85 → inline 0.8 → stack 0.72 → inline 0.7/0.6/0.5 (× brandBaseSize).
+ * 각 후보는 가로 중앙, 하단 여백(높이 1.8%)에서 위로 2px씩 하단 30% 구간을 스캔,
+ * 블록 경계 + 여백(max(4, 0.15·S))이 어떤 장애물과도 겹치지 않는 첫 자리.
+ * 모두 실패하면 하단 중앙 inline 0.5(겹침 허용).
+ */
+export function placeBrand(
+  width: number,
+  height: number,
+  name: string,
+  date: string,
+  obstacles: Rect[],
+  colors: { name: string; date: string },
+): BrandLayout {
+  const S0 = brandBaseSize(height);
+  const margin = Math.round(height * 0.018);
+  const cx = width / 2;
+  const cands: ['stack' | 'inline', number][] = [
+    ['stack', 1],
+    ['stack', 0.85],
+    ['inline', 0.8],
+    ['stack', 0.72],
+    ['inline', 0.7],
+    ['inline', 0.6],
+    ['inline', 0.5],
+  ];
+  const minY = height * 0.7;
+  for (const [kind, k] of cands) {
+    const S = S0 * k;
+    const pad = Math.max(4, Math.round(S * 0.15));
+    const probe = makeBrandBlock(kind, name, date, cx, 0, S, colors);
+    const bw = probe.box.w;
+    const bh = probe.box.h;
+    if (bw + 2 * pad > width) continue;
+    for (let cy = Math.round(height - margin - bh / 2); cy - bh / 2 >= minY; cy -= 2) {
+      const r = { x: cx - bw / 2 - pad, y: cy - bh / 2 - pad, w: bw + 2 * pad, h: bh + 2 * pad };
+      if (!obstacles.some((o) => intersects(r, o))) return makeBrandBlock(kind, name, date, cx, cy, S, colors);
+    }
+  }
+  const S = S0 * 0.5;
+  return makeBrandBlock('inline', name, date, cx, Math.round(height - margin - S / 2), S, colors);
+}
+
+/** Pixel Diary: 기존 footer(이름) + 아래 날짜 */
+function footerBrand(scene: Scene, r: ResolvedWindowStyle, name: string, date: string): BrandLayout {
+  const fs = r.footerSize;
+  const dateSize = Math.max(8, Math.round(fs * 0.5));
+  const cx = r.footerX ?? scene.width / 2;
+  // 이름 중앙선: footerY(middle) 또는 기존 alphabetic 기준선(H - footerBottom)에서 0.35em 위
+  const nameY = r.footerY ?? scene.height - r.footerBottom - Math.round(fs * 0.35);
+  const dateY = nameY + Math.round(fs * 0.5 + dateSize * 0.85);
+  const w = Math.max(fs * DATE_CH * name.length, dateSize * DATE_CH * date.length);
+  return {
+    kind: 'footer',
+    name,
+    date,
+    nameX: cx,
+    nameY,
+    nameAlign: 'center',
+    nameSize: fs,
+    nameFont: `${fs}px ${BRAND_DATE_FONT}`,
+    nameColor: r.footerColor,
+    dateX: cx,
+    dateY,
+    dateAlign: 'center',
+    dateSize,
+    dateFont: `bold ${dateSize}px ${BRAND_DATE_FONT}`,
+    dateColor: r.footerColor,
+    box: { x: cx - w / 2, y: nameY - fs / 2, w, h: dateY + dateSize / 2 - (nameY - fs / 2) },
+  };
+}
+
+/**
+ * Scene의 브랜드 배치. brand가 없으면 null.
+ * - Pixel Diary(windowStyle.footerText 있음): footer 통합(이름=footerText, 날짜는 아래)
+ * - brand.x/y(+size)가 있으면 그 중심에 stack — FreeEditor가 자동 정렬 슬롯 기준으로 고정한 자리
+ * - 그 외: 현재 레이어(사진 창 프레임 포함 + 장식)와 겹치지 않는 하단 자리 자동 탐색(placeBrand)
+ */
+export function brandLayout(scene: Scene): BrandLayout | null {
+  const b = scene.brand;
+  if (!b || !(b.name || b.date)) return null;
+  const name = b.name ?? '';
+  const date = b.date ?? '';
+  const ws = scene.windowStyle?.kind === 'pixel-diary' ? resolveWindowStyle(scene.windowStyle, scene) : null;
+  if (ws && ws.footerText !== undefined) return footerBrand(scene, ws, ws.footerText || name, date);
+  const colors = brandColors(scene.background.color);
+  if (typeof b.x === 'number' && typeof b.y === 'number') {
+    const S = typeof b.size === 'number' && b.size > 0 ? b.size : brandBaseSize(scene.height);
+    return makeBrandBlock('stack', name, date, b.x, b.y, S, colors);
+  }
+  return placeBrand(scene.width, scene.height, name, date, layerObstacles(scene), colors);
+}
+
+function drawBrand(ctx: CanvasRenderingContext2D, L: BrandLayout) {
+  ctx.save();
+  ctx.textBaseline = 'middle';
+  if (L.name) {
+    ctx.font = L.nameFont;
+    ctx.fillStyle = L.nameColor;
+    ctx.textAlign = L.nameAlign;
+    ctx.fillText(L.name, L.nameX, L.nameY);
+  }
+  if (L.date) {
+    ctx.font = L.dateFont;
+    ctx.fillStyle = L.dateColor;
+    ctx.textAlign = L.dateAlign;
+    ctx.fillText(L.date, L.dateX, L.dateY);
+  }
+  ctx.restore();
+}
+
 // ───────────── renderScene ─────────────
 
 /** z 오름차순 안정 정렬 */
@@ -229,19 +490,41 @@ export function photoLabel(scene: Scene, layer: PhotoLayer, r?: ResolvedWindowSt
   return r?.labels[n] ?? `PIC_${String(n + 1).padStart(2, '0')}.JPG`;
 }
 
+function isSvgImage(src: CanvasImageSource): src is HTMLImageElement {
+  return typeof HTMLImageElement !== 'undefined' && src instanceof HTMLImageElement && /\.svg(\?|#|$)/i.test(src.src);
+}
+
+/**
+ * src를 (0,0,W,H)에 cover로 그린다.
+ * SVG <img>는 source rect(9인자 drawImage) 좌표가 브라우저마다 달라(viewBox만 있는 SVG는 Chrome에서
+ * natural 100×150 등) 일부만 확대되어 그려지므로, 목적지 사각형만 지정해 넘치게 그린다(클립).
+ */
+function drawCover(ctx: CanvasRenderingContext2D, src: CanvasImageSource, W: number, H: number, aspect?: number) {
+  const { w, h } = sourceSize(src);
+  if (isSvgImage(src) || !(w > 0 && h > 0)) {
+    const a = aspect && aspect > 0 ? aspect : w > 0 && h > 0 ? w / h : W / H;
+    const k = Math.max(W / a, H); // 높이 기준 cover 크기
+    const dh = k;
+    const dw = k * a;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.clip();
+    ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    ctx.restore();
+    return;
+  }
+  const c = coverCrop(w, h, W, H);
+  ctx.drawImage(src, c.x * w, c.y * h, c.w * w, c.h * h, 0, 0, W, H);
+}
+
 function drawBackground(ctx: CanvasRenderingContext2D, scene: Scene, media: MediaMap) {
   ctx.fillStyle = scene.background.color || '#ffffff';
   ctx.fillRect(0, 0, scene.width, scene.height);
   const bg = media.background;
   if (!bg || !isDrawable(bg)) return;
-  const { w, h } = sourceSize(bg);
   try {
-    if (w > 0 && h > 0) {
-      const c = coverCrop(w, h, scene.width, scene.height);
-      ctx.drawImage(bg, c.x * w, c.y * h, c.w * w, c.h * h, 0, 0, scene.width, scene.height);
-    } else {
-      ctx.drawImage(bg, 0, 0, scene.width, scene.height);
-    }
+    drawCover(ctx, bg, scene.width, scene.height);
   } catch {
     /* 손상 이미지: 색 배경 유지 */
   }
@@ -301,11 +584,15 @@ export function renderScene(ctx: CanvasRenderingContext2D, scene: Scene, media: 
   ctx.imageSmoothingQuality = 'high';
   drawBackground(ctx, scene, media);
   const ws = scene.windowStyle?.kind === 'pixel-diary' ? resolveWindowStyle(scene.windowStyle, scene) : null;
-  if (ws) drawFooter(ctx, scene, ws);
+  const brand = brandLayout(scene);
+  // Pixel Diary footer는 brand가 있으면 brand(footer 통합)가 대신 그린다
+  if (ws && !(brand && brand.kind === 'footer')) drawFooter(ctx, scene, ws);
   for (const layer of sortLayers(scene.layers)) {
     if (layer.kind === 'photo') drawPhoto(ctx, scene, layer, media.photos[layer.photoId], ws);
     else drawSticker(ctx, layer, media.assets[layer.path]);
   }
+  // 브랜딩은 프레임 요소로 맨 위에 그린다(템플릿=충돌 없는 자리, 자유 모드=고정 자리)
+  if (brand) drawBrand(ctx, brand);
   ctx.restore();
 }
 
@@ -318,12 +605,100 @@ export function registerBackgroundFallback(primary: string, fallback: string): v
   if (primary && fallback && primary !== fallback) backgroundFallbacks.set(primary, fallback);
 }
 
-/** 배경 이미지 로드: image → 등록된 fallback 순. 모두 실패하면 undefined(색 배경) */
-export async function loadBackground(image?: string): Promise<HTMLImageElement | undefined> {
+/** SVG 루트의 viewBox 종횡비(w/h). 없으면 width/height 속성, 그것도 없으면 null */
+export function svgAspect(text: string): number | null {
+  const root = /<svg\b[^>]*>/i.exec(text)?.[0];
+  if (!root) return null;
+  const vb = /\bviewBox\s*=\s*["']\s*([-\d.eE]+)[\s,]+([-\d.eE]+)[\s,]+([-\d.eE]+)[\s,]+([-\d.eE]+)\s*["']/i.exec(root);
+  if (vb) {
+    const w = Number(vb[3]);
+    const h = Number(vb[4]);
+    if (w > 0 && h > 0) return w / h;
+  }
+  const w = Number(/\bwidth\s*=\s*["']\s*([\d.]+)(px)?\s*["']/i.exec(root)?.[1]);
+  const h = Number(/\bheight\s*=\s*["']\s*([\d.]+)(px)?\s*["']/i.exec(root)?.[1]);
+  return w > 0 && h > 0 ? w / h : null;
+}
+
+/** 루트 <svg>에 명시 width/height를 넣는다(기존 값 교체). viewBox만 있는 SVG의 고유 크기를 확정 */
+export function withSvgSize(text: string, w: number, h: number): string {
+  return text.replace(/<svg\b[^>]*>/i, (tag) => {
+    const clean = tag.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/gi, '');
+    return clean.replace(/^<svg\b/i, `<svg width="${Math.round(w)}" height="${Math.round(h)}"`);
+  });
+}
+
+function loadUrl(url: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+const rasterCache = new Map<string, Promise<HTMLCanvasElement | null>>();
+
+/**
+ * SVG 배경을 W×H 캔버스로 래스터화(cover). viewBox만 있는 SVG도 명시 크기로 그려
+ * 상하/좌우가 끝까지 채워진다. SVG 원본 파일은 수정하지 않는다.
+ */
+export function rasterizeSvgBackground(path: string, W: number, H: number): Promise<HTMLCanvasElement | null> {
+  const key = `${path}@${W}x${H}`;
+  const hit = rasterCache.get(key);
+  if (hit) return hit;
+  const p = (async () => {
+    if (!isSafeAssetPath(path) || !(W > 0 && H > 0) || typeof document === 'undefined') return null;
+    let text: string;
+    try {
+      const res = await fetch(versionedAssetUrl(path));
+      if (!res.ok) return null;
+      text = await res.text();
+    } catch {
+      return null;
+    }
+    if (!/<svg\b/i.test(text)) return null; // SPA fallback HTML 등
+    const a = svgAspect(text) ?? W / H;
+    const dh = Math.max(W / a, H);
+    const dw = dh * a;
+    const url = URL.createObjectURL(new Blob([withSvgSize(text, dw, dh)], { type: 'image/svg+xml' }));
+    try {
+      const img = await loadUrl(url);
+      if (!img) return null;
+      const c = document.createElement('canvas');
+      c.width = Math.round(W);
+      c.height = Math.round(H);
+      const ctx = c.getContext('2d');
+      if (!ctx) return null;
+      ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      return c;
+    } catch {
+      return null;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  })();
+  rasterCache.set(key, p);
+  p.then((c) => {
+    if (!c) rasterCache.delete(key);
+  });
+  return p;
+}
+
+/**
+ * 배경 이미지 로드: image → 등록된 fallback 순. 모두 실패하면 undefined(색 배경).
+ * size를 주면 SVG는 그 크기로 래스터화한 캔버스를 돌려준다(권장: scene.width×height).
+ */
+export async function loadBackground(image?: string, size?: Size): Promise<CanvasImageSource | undefined> {
   const seen = new Set<string>();
   let path = image;
   while (path && !seen.has(path)) {
     seen.add(path);
+    if (size && /\.svg$/i.test(path)) {
+      const raster = await rasterizeSvgBackground(path, size.w, size.h);
+      if (raster) return raster;
+    }
     const img = await loadImage(path);
     if (img) return img;
     path = backgroundFallbacks.get(path);
@@ -353,7 +728,7 @@ export async function loadSceneMedia(scene: Scene, photos: CapturedPhoto[]): Pro
   const needed = new Set(scene.layers.filter((l): l is PhotoLayer => l.kind === 'photo').map((l) => l.photoId));
   const stickerPaths = scene.layers.filter((l): l is StickerLayer => l.kind === 'sticker').map((l) => l.path);
   const [background, assets, loaded] = await Promise.all([
-    loadBackground(scene.background.image),
+    loadBackground(scene.background.image, { w: scene.width, h: scene.height }),
     loadImages(stickerPaths),
     Promise.all(photos.filter((p) => needed.has(p.id)).map(async (p) => [p.id, await loadPhoto(p)] as const)),
   ]);

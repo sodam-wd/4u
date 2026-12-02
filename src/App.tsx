@@ -171,7 +171,7 @@ export default function App() {
         <DesktopScreen
           onStart={(s) => {
             setSource(s);
-            setStep('format');
+            setStep('mode');
           }}
         />
       );
@@ -179,11 +179,12 @@ export default function App() {
     case 'format':
       body = (
         <FormatScreen
+          mode={mode}
           onSelect={(f) => {
             setFormatId(f);
-            setStep('mode');
+            setStep('concept');
           }}
-          onBack={() => setStep('desktop')}
+          onBack={() => setStep('mode')}
         />
       );
       break;
@@ -192,9 +193,9 @@ export default function App() {
         <ModeScreen
           onSelect={(m) => {
             setMode(m);
-            setStep('concept');
+            setStep('format');
           }}
-          onBack={() => setStep('format')}
+          onBack={() => setStep('desktop')}
         />
       );
       break;
@@ -209,7 +210,7 @@ export default function App() {
             setTemplate(t);
             goCapture();
           }}
-          onBack={() => setStep('mode')}
+          onBack={() => setStep('format')}
         />
       );
       break;
@@ -249,6 +250,7 @@ export default function App() {
         <PhotoSelect
           photos={photos}
           timeLimitSeconds={source === 'camera' ? catalog.settings.selectSeconds : null}
+          ordered={mode === 'template'}
           onComplete={onSelected}
           onBack={
             source === 'upload'
@@ -305,7 +307,7 @@ export default function App() {
         step === 'desktop'
           ? (s) => {
               setSource(s);
-              setStep('format');
+              setStep('mode');
             }
           : undefined
       }

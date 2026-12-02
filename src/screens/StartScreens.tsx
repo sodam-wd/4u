@@ -1,6 +1,6 @@
 /** 시작 / 규격 / 모드 / 오류 화면 (ui 소유) */
 import type { DesktopScreenProps, FatalErrorProps, FormatScreenProps, ModeScreenProps } from '../shared/contracts';
-import { FORMAT_ORDER, FORMATS, type FormatId } from '../shared/types';
+import { FORMAT_ORDER, FORMATS, type FormatId, type ModeId } from '../shared/types';
 import { assetUrl } from '../shared/assets';
 import { Button, Icon, ScreenHeader } from '../ui';
 
@@ -39,9 +39,9 @@ function FormatGlyph({ id }: { id: FormatId }) {
       : [0, 1, 2, 3].map((i) => ({ x: 6, y: 8 + i * 40, w: W - 12, h: 34 }));
   return (
     <svg className="format-glyph" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      <rect width={W} height={H} rx={4} fill="#fffaf2" stroke="#76668f" strokeWidth={2} />
+      <rect width={W} height={H} rx={4} fill="#e9e1f4" stroke="#76668f" strokeWidth={2} />
       {cells.map((c, i) => (
-        <rect key={i} x={c.x} y={c.y} width={c.w} height={c.h} rx={2} fill={['#efb8d7', '#b2d5c6', '#bcb2e0', '#f5e5a1'][i]} />
+        <rect key={i} x={c.x} y={c.y} width={c.w} height={c.h} rx={2} fill="#ffffff" stroke="#a69bc5" strokeWidth={1.5} />
       ))}
     </svg>
   );
@@ -53,18 +53,32 @@ const FORMAT_DESC: Record<FormatId, string> = {
   grid: '2×2 바둑판 배치',
 };
 
-export function FormatScreen({ onSelect, onBack }: FormatScreenProps) {
+/** 모드별 규격 선택지. 자유 디자인은 좁은(classic)/넓은(wide) 2종 */
+const FORMAT_CHOICES: Record<ModeId, { id: FormatId; title: string; desc: string }[]> = {
+  template: FORMAT_ORDER.map((id) => ({ id, title: FORMATS[id].label, desc: FORMAT_DESC[id] })),
+  free: [
+    { id: 'classic', title: '좁은', desc: '세로로 긴 좁은 캔버스' },
+    { id: 'wide', title: '넓은', desc: '가로로 넉넉한 넓은 캔버스' },
+  ],
+};
+
+export function FormatScreen({ mode, onSelect, onBack }: FormatScreenProps) {
+  const choices = FORMAT_CHOICES[mode] ?? FORMAT_CHOICES.template;
   return (
     <div className="screen">
-      <ScreenHeader title="규격 선택" desc="인화할 네컷 모양을 골라 주세요." onBack={onBack} />
-      <div className="choice-grid choice-3">
-        {FORMAT_ORDER.map((id) => {
+      <ScreenHeader
+        title="규격 선택"
+        desc={mode === 'free' ? '꾸밀 캔버스 크기를 골라 주세요.' : '인화할 네컷 모양을 골라 주세요.'}
+        onBack={onBack}
+      />
+      <div className={`choice-grid ${choices.length === 2 ? 'choice-2' : 'choice-3'}`}>
+        {choices.map(({ id, title, desc }) => {
           const f = FORMATS[id];
           return (
             <button key={id} type="button" className="choice-card" onClick={() => onSelect(id)}>
               <FormatGlyph id={id} />
-              <span className="choice-title">{f.label}</span>
-              <span className="choice-desc">{FORMAT_DESC[id]}</span>
+              <span className="choice-title">{title}</span>
+              <span className="choice-desc">{desc}</span>
               <span className="choice-meta">
                 {f.width}×{f.height}px
               </span>
@@ -79,7 +93,7 @@ export function FormatScreen({ onSelect, onBack }: FormatScreenProps) {
 export function ModeScreen({ onSelect, onBack }: ModeScreenProps) {
   return (
     <div className="screen">
-      <ScreenHeader title="모드 선택" desc="정해진 프레임으로 바로 완성하거나, 3분 동안 직접 꾸며 보세요." onBack={onBack} />
+      <ScreenHeader title="모드 선택" desc="먼저 만드는 방식을 골라 주세요. 다음 단계에서 규격과 콘셉트를 고릅니다." onBack={onBack} />
       <div className="choice-grid choice-2">
         <button type="button" className="choice-card" onClick={() => onSelect('template')}>
           <Icon name="photos" size={56} className="choice-icon" />
@@ -89,7 +103,7 @@ export function ModeScreen({ onSelect, onBack }: ModeScreenProps) {
         <button type="button" className="choice-card" onClick={() => onSelect('free')}>
           <Icon name="timer" size={56} className="choice-icon" />
           <span className="choice-title">자유 디자인</span>
-          <span className="choice-desc">빈 콘셉트 배경에서 사진과 장식을 직접 배치해요. 제한 시간은 03:00입니다.</span>
+          <span className="choice-desc">좁은/넓은 캔버스의 빈 콘셉트 배경에 사진과 장식을 직접 배치해요. 제한 시간은 03:00입니다.</span>
         </button>
       </div>
     </div>

@@ -204,6 +204,9 @@
 .fe-zoom input {
   width: 100%;
 }
+.fe-zoom .fe-btn {
+  justify-self: start;
+}
 
 .fe-tray {
   display: grid;
@@ -247,16 +250,6 @@
 }
 .fe-thumb--sel {
   border-color: var(--fe-accent);
-}
-.fe-thumb-n {
-  position: absolute;
-  left: 3px;
-  bottom: 2px;
-  padding: 0 4px;
-  border-radius: 4px;
-  background: rgba(61, 51, 80, 0.75);
-  color: #ffffff;
-  font-size: 0.7rem;
 }
 
 /* 좁은 창(모바일/태블릿 세로): 캔버스 위, 도구/트레이 아래 */

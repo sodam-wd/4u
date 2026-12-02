@@ -39,7 +39,9 @@ export interface PhotoSelectProps {
   photos: CapturedPhoto[];
   /** camera 촬영분이면 selectSeconds 타이머 적용, upload면 null(무제한) */
   timeLimitSeconds: number | null;
-  /** 순서대로 정확히 4장 */
+  /** true(기본, 템플릿 모드)=선택 순번 표시·순서대로 배치. false(자유 디자인)=순번 없이 체크만, 순서 무의미 */
+  ordered?: boolean;
+  /** 정확히 4장 (ordered면 선택 순서대로) */
   onComplete(selected: CapturedPhoto[]): void;
   onBack?(): void;
 }
@@ -52,7 +54,7 @@ export interface PhotoSelectProps {
 export interface FreeEditorProps {
   collection: Collection;
   format: FormatSpec;
-  /** 순서대로 4장 */
+  /** 선택한 4장(순서 무관). 사진은 원본 비율로 배치하고 자르기/자유 조정 가능 */
   photos: CapturedPhoto[];
   designSeconds: number;
   /** 타이머 종료 또는 완료 클릭(원자 처리) 시 단 한 번 호출 */
@@ -85,6 +87,8 @@ export interface DesktopScreenProps {
   onStart(source: SourceKind): void;
 }
 export interface FormatScreenProps {
+  /** 모드 선택 이후에 표시. template=Classic/Wide/2×2 3종, free=좁은(classic 600×1800)/넓은(wide 1200×1800) 2종 */
+  mode: ModeId;
   onSelect(format: FormatId): void;
   onBack(): void;
 }

@@ -3,15 +3,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FreeEditorProps } from '../shared/contracts';
 import type { CapturedPhoto, Layer, MediaMap, PhotoLayer, Scene, StickerLayer } from '../shared/types';
 import { assetUrl, loadImage, versionedAssetUrl } from '../shared/assets';
-import { clampCrop, coverCrop, loadBackground, loadPhoto, renderScene, sourceSize } from '../render';
+import { coverCrop, loadBackground, loadPhoto, renderScene, sourceSize } from '../render';
 import {
+  FULL_CROP,
   alignSlots,
   collectionBackground,
+  fitPhotoLayer,
+  formatTemplate,
+  freeSceneBrand,
+  freeSlotIndex,
   hitTest,
   layerCenter,
-  makeFreePhotoLayer,
+  nextPhotoLabel,
   normRot,
   photoLayerId,
+  toLocal,
   toScene,
   type Pt,
 } from './compose';
@@ -28,6 +34,7 @@ type Drag =
   | { kind: 'resize'; id: string; orig: Layer; startDist: number }
   | { kind: 'rotate'; id: string; orig: Layer; startAngle: number }
   | { kind: 'crop'; id: string; orig: PhotoLayer; start: Pt }
+  | { kind: 'cropEdge'; id: string; orig: PhotoLayer; start: Pt; hx: -1 | 0 | 1; hy: -1 | 0 | 1 }
   | { kind: 'pinch'; id: string; orig: Layer; d0: number; a0: number; m0: Pt; ids: [number, number] };
 
 const HISTORY_MAX = 100;
@@ -61,12 +68,69 @@ function scaleLayer<L extends Layer>(l: L, k: number, maxSide: number): L {
   return { ...l, w, h, x: c.x - w / 2, y: c.y - h / 2 };
 }
 
+const clamp01 = (v: number, max: number) => Math.min(Math.max(0, max), Math.max(0, v));
+
+/** 장면 좌표 이동량 → 레이어 로컬(회전 제거) 이동량 */
+function toLocalDelta(l: Layer, a: Pt, b: Pt): Pt {
+  const r = (-l.rotation * Math.PI) / 180;
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  return { x: dx * Math.cos(r) - dy * Math.sin(r), y: dx * Math.sin(r) + dy * Math.cos(r) };
+}
+
+/**
+ * 자르기 핸들 드래그: 화면 배율(원본 px당 scene px)을 유지한 채 crop과 박스를 함께 바꾼다.
+ * 반대쪽 변은 제자리에 고정, 사진은 찌그러지지 않는다. hx/hy = 잡은 변(-1 왼/위, 1 오른/아래, 0 없음).
+ */
+export function cropByEdge(
+  o: PhotoLayer,
+  c: { x: number; y: number; w: number; h: number },
+  s: { w: number; h: number },
+  dl: Pt,
+  hx: -1 | 0 | 1,
+  hy: -1 | 0 | 1,
+): PhotoLayer {
+  const kx = o.w / (c.w * s.w);
+  const ky = o.h / (c.h * s.h);
+  let { x: cx, y: cy, w: cw, h: ch } = c;
+  if (hx !== 0) {
+    const minW = Math.min(cw, MIN_SIDE / (kx * s.w));
+    let g = (hx * dl.x) / (kx * s.w); // 바깥쪽(+)으로 늘어나는 정규화 폭
+    const side = o.flip ? -hx : hx; // 원본 기준 어느 변인지
+    const maxG = side > 0 ? 1 - cx - cw : cx;
+    g = Math.min(maxG, Math.max(minW - cw, g));
+    if (side < 0) cx -= g;
+    cw += g;
+  }
+  if (hy !== 0) {
+    const minH = Math.min(ch, MIN_SIDE / (ky * s.h));
+    let g = (hy * dl.y) / (ky * s.h);
+    const maxG = hy > 0 ? 1 - cy - ch : cy;
+    g = Math.min(maxG, Math.max(minH - ch, g));
+    if (hy < 0) cy -= g;
+    ch += g;
+  }
+  const w = cw * s.w * kx;
+  const h = ch * s.h * ky;
+  const ctr = toScene({ x: (hx * (w - o.w)) / 2, y: (hy * (h - o.h)) / 2 }, o);
+  return { ...o, crop: { x: cx, y: cy, w: cw, h: ch }, w, h, x: ctr.x - w / 2, y: ctr.y - h / 2 };
+}
+
 export function FreeEditor({ collection, format, photos, designSeconds, onComplete }: FreeEditorProps) {
   const W = format.width;
   const H = format.height;
   const background = useMemo(() => collectionBackground(collection), [collection]);
   const slots = useMemo(() => alignSlots(collection, format), [collection, format]);
   const order = useMemo(() => photos.slice(0, 4), [photos]);
+  const windowStyle = useMemo(() => {
+    const ws = formatTemplate(collection, format)?.windowStyle;
+    return ws ? { ...ws } : undefined;
+  }, [collection, format]);
+  // 브랜드(이름+오늘 날짜): 자동 정렬 슬롯 기준으로 자리를 한 번 고정
+  const brand = useMemo(
+    () => freeSceneBrand(format, slots, background.color, windowStyle),
+    [format, slots, background.color, windowStyle],
+  );
 
   // ── 미디어 ──
   const [media, setMedia] = useState<MediaMap | null>(null);
@@ -76,7 +140,7 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
     let alive = true;
     (async () => {
       const [bg, photoImgs, stickerImgs] = await Promise.all([
-        loadBackground(background.image),
+        loadBackground(background.image, { w: W, h: H }),
         Promise.all(order.map((p) => loadPhoto(p))),
         Promise.all(collection.stickers.map((s) => loadImage(s.path))),
       ]);
@@ -102,7 +166,7 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
     return () => {
       alive = false;
     };
-  }, [background.image, collection, order]);
+  }, [background.image, collection, order, W, H]);
 
   // ── 레이어 + 히스토리 ──
   const [layers, setLayers] = useState<Layer[]>([]);
@@ -192,12 +256,15 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
         setSelectedId(existing.id); // 4장 중복 금지: 이미 배치된 사진은 선택만
         return;
       }
-      const idx = Math.max(0, order.findIndex((p) => p.id === photo.id));
-      const layer = makeFreePhotoLayer(photo, slots[idx] ?? slots[0], maxZ(cur) + 1, srcSizeOf(photo.id));
+      // 순서 개념 없음: 비어 있는 자동 정렬 슬롯에 원본 비율 그대로 배치
+      const slot = slots[freeSlotIndex(slots, cur)] ?? slots[0];
+      const layer = fitPhotoLayer(photo, slot, maxZ(cur) + 1, srcSizeOf(photo.id), FULL_CROP, {
+        label: nextPhotoLabel(cur, windowStyle?.labels),
+      });
       commit([...cur, layer]);
       setSelectedId(layer.id);
     },
-    [commit, endCropSession, order, selectedId, slots, srcSizeOf],
+    [commit, endCropSession, selectedId, slots, srcSizeOf, windowStyle],
   );
 
   const stickerSeq = useRef(0);
@@ -274,51 +341,67 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
   };
 
   const baseCrop = (l: PhotoLayer) => {
+    if (l.crop) return l.crop;
     const s = srcSizeOf(l.photoId);
-    return s && s.w > 0 ? coverCrop(s.w, s.h, l.w, l.h) : { x: 0, y: 0, w: 1, h: 1 };
+    return s && s.w > 0 ? coverCrop(s.w, s.h, l.w, l.h) : { ...FULL_CROP };
   };
 
-  const cropZoom = selected && selected.kind === 'photo' ? baseCrop(selected).w / (selected.crop?.w || baseCrop(selected).w) : 1;
-
-  const setZoom = (z: number) => {
+  /** 자르기 초기화: 원본 전체로(현재 배율·중심 유지) */
+  const resetCrop = () => {
     if (!selected || selected.kind !== 'photo' || doneRef.current) return;
-    const b = baseCrop(selected);
-    const c = selected.crop ?? b;
-    const cx = c.x + c.w / 2;
-    const cy = c.y + c.h / 2;
-    const w = b.w / z;
-    const h = b.h / z;
-    const crop = clampCrop({ x: cx - w / 2, y: cy - h / 2, w, h });
-    setLive(layersRef.current.map((l) => (l.id === selected.id ? { ...l, crop } : l)));
+    const s = srcSizeOf(selected.photoId);
+    if (!s || !(s.w > 0)) return;
+    const c = baseCrop(selected);
+    const kx = selected.w / (c.w * s.w);
+    const ky = selected.h / (c.h * s.h);
+    const w = s.w * kx;
+    const h = s.h * ky;
+    const ctr = layerCenter(selected);
+    const next = { ...selected, crop: { ...FULL_CROP }, w, h, x: ctr.x - w / 2, y: ctr.y - h / 2 };
+    setLive(layersRef.current.map((l) => (l.id === selected.id ? next : l)));
   };
+
+  /**
+   * 4장 모두를 자동 정렬 슬롯에 원본 비율(사용자 자르기 유지) contain으로 배치.
+   * 순서 개념 없음: 이미 배치된 사진은 현재 위치(위→아래, 왼→오른) 순, 미배치 사진은 뒤에.
+   */
+  const arrangeAll = useCallback(
+    (cur: Layer[]): Layer[] => {
+      let z = maxZ(cur);
+      const placed = cur
+        .filter((l): l is PhotoLayer => l.kind === 'photo')
+        .sort((a, b) => a.y + a.h / 2 - (b.y + b.h / 2) || a.x - b.x);
+      const placedSet = new Set(placed.map((l) => l.photoId));
+      const queue: { photo: CapturedPhoto; layer?: PhotoLayer }[] = [];
+      for (const l of placed) {
+        const photo = order.find((p) => p.id === l.photoId);
+        if (photo) queue.push({ photo, layer: l });
+      }
+      for (const photo of order) if (!placedSet.has(photo.id)) queue.push({ photo });
+      const byId = new Map<string, PhotoLayer>();
+      let acc: Layer[] = cur;
+      queue.forEach((e, i) => {
+        const slot = slots[i % Math.max(1, slots.length)];
+        if (!slot) return;
+        const prev = e.layer;
+        const label = prev?.label ?? nextPhotoLabel(acc, windowStyle?.labels);
+        const layer = fitPhotoLayer(e.photo, slot, prev ? prev.z : ++z, srcSizeOf(e.photo.id), prev?.crop ?? FULL_CROP, {
+          flip: prev?.flip ?? false,
+          label,
+        });
+        byId.set(e.photo.id, layer);
+        if (!prev) acc = [...acc, layer];
+      });
+      const next: Layer[] = cur.map((l) => (l.kind === 'photo' && byId.has(l.photoId) ? byId.get(l.photoId)! : l));
+      for (const [id, l] of byId) if (!next.some((x) => x.kind === 'photo' && x.photoId === id)) next.push(l);
+      return next;
+    },
+    [order, slots, srcSizeOf, windowStyle],
+  );
 
   const autoAlign = useCallback(() => {
-    const cur = layersRef.current;
-    let z = maxZ(cur);
-    const next = cur.map((l) => {
-      if (l.kind !== 'photo') return l;
-      const idx = order.findIndex((p) => p.id === l.photoId);
-      const slot = slots[idx];
-      if (!slot) return l;
-      const s = srcSizeOf(l.photoId);
-      const photo = order[idx];
-      return {
-        ...l,
-        x: slot.x,
-        y: slot.y,
-        w: slot.w,
-        h: slot.h,
-        rotation: slot.rotation || 0,
-        crop: coverCrop(s?.w || photo.width, s?.h || photo.height, slot.w, slot.h),
-      };
-    });
-    order.forEach((p, i) => {
-      if (!next.some((l) => l.kind === 'photo' && l.photoId === p.id) && slots[i]) {
-        next.push(makeFreePhotoLayer(p, slots[i], ++z, srcSizeOf(p.id)));
-      }
-    });
-    commit(next);
-  }, [commit, order, slots, srcSizeOf]);
+    commit(arrangeAll(layersRef.current));
+  }, [commit, arrangeAll]);
 
   // ── 완료(원자) ──
   const finalize = useCallback(
@@ -333,11 +416,13 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
       setLocked(reason);
       const cur = layersRef.current;
       let z = maxZ(cur);
-      const final = [...cur];
-      order.forEach((p, i) => {
-        if (!final.some((l) => l.kind === 'photo' && l.photoId === p.id) && slots[i]) {
-          final.push(makeFreePhotoLayer(p, slots[i], ++z, srcSizeOf(p.id)));
-        }
+      let final = [...cur];
+      // 미배치 사진: 비어 있는 슬롯에 원본 비율로(배치된 사진은 그대로)
+      order.forEach((p) => {
+        if (final.some((l) => l.kind === 'photo' && l.photoId === p.id)) return;
+        const slot = slots[freeSlotIndex(slots, final)] ?? slots[0];
+        if (!slot) return;
+        final = [...final, fitPhotoLayer(p, slot, ++z, srcSizeOf(p.id), FULL_CROP, { label: nextPhotoLabel(final, windowStyle?.labels) })];
       });
       layersRef.current = final;
       setLayers(final);
@@ -345,11 +430,13 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
         width: W,
         height: H,
         background: { ...background },
-        layers: final.map((l) => ({ ...l })),
+        brand: { ...brand },
+        layers: final.map((l) => (l.kind === 'photo' && l.crop ? { ...l, crop: { ...l.crop } } : { ...l })),
       };
+      if (windowStyle) scene.windowStyle = { ...windowStyle };
       onComplete(scene);
     },
-    [W, H, background, onComplete, order, slots, srcSizeOf],
+    [W, H, background, brand, onComplete, order, slots, srcSizeOf, windowStyle],
   );
 
   const finalizeRef = useRef(finalize);
@@ -393,7 +480,11 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
   const cssH = Math.floor(H * scale);
 
   // ── 그리기 ──
-  const scene: Scene = useMemo(() => ({ width: W, height: H, background, layers }), [W, H, background, layers]);
+  const scene: Scene = useMemo(() => {
+    const sc: Scene = { width: W, height: H, background, brand, layers };
+    if (windowStyle) sc.windowStyle = windowStyle;
+    return sc;
+  }, [W, H, background, brand, windowStyle, layers]);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !media || scale <= 0) return;
@@ -419,11 +510,76 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
         const c = layerCenter(sel);
         ctx.translate(c.x, c.y);
         ctx.rotate((sel.rotation * Math.PI) / 180);
+        if (cropMode && sel.kind === 'photo') {
+          // 잘려 나간 원본 영역을 반투명으로 보여 준다(자르기 핸들로 되살릴 수 있음)
+          const src = media.photos[sel.photoId];
+          const s = src ? sourceSize(src) : null;
+          if (src && s && s.w > 0) {
+            const c = sel.crop ?? coverCrop(s.w, s.h, sel.w, sel.h);
+            const kx = sel.w / (c.w * s.w);
+            const ky = sel.h / (c.h * s.h);
+            const fx = -sel.w / 2 - c.x * s.w * kx;
+            const fy = -sel.h / 2 - c.y * s.h * ky;
+            const fw = s.w * kx;
+            const fh = s.h * ky;
+            ctx.save();
+            if (sel.flip) ctx.scale(-1, 1);
+            ctx.beginPath();
+            ctx.rect(fx, fy, fw, fh);
+            ctx.rect(-sel.w / 2, -sel.h / 2, sel.w, sel.h);
+            ctx.clip('evenodd');
+            ctx.globalAlpha = 0.4;
+            try {
+              ctx.drawImage(src, fx, fy, fw, fh);
+            } catch {
+              /* ignore */
+            }
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = 'rgba(20, 12, 30, 0.35)';
+            ctx.fillRect(fx, fy, fw, fh);
+            ctx.restore();
+            ctx.save();
+            if (sel.flip) ctx.scale(-1, 1);
+            ctx.lineWidth = 1 * px;
+            ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+            ctx.strokeRect(fx, fy, fw, fh);
+            ctx.restore();
+          }
+        }
         ctx.lineWidth = 2 * px;
         ctx.strokeStyle = cropMode ? '#ffb000' : '#ff4fa3';
-        ctx.setLineDash([6 * px, 4 * px]);
+        ctx.setLineDash(cropMode ? [] : [6 * px, 4 * px]);
         ctx.strokeRect(-sel.w / 2, -sel.h / 2, sel.w, sel.h);
         ctx.setLineDash([]);
+        if (cropMode && sel.kind === 'photo') {
+          // 자르기 핸들: 모서리 L자 + 변 중앙 막대
+          const L = 16 * px;
+          const T = 5 * px;
+          ctx.fillStyle = '#ffb000';
+          const hw = sel.w / 2;
+          const hh = sel.h / 2;
+          for (const sx of [-1, 1]) {
+            for (const sy of [-1, 1]) {
+              ctx.fillRect(sx > 0 ? hw - L : -hw, sy > 0 ? hh - T : -hh, L, T);
+              ctx.fillRect(sx > 0 ? hw - T : -hw, sy > 0 ? hh - L : -hh, T, L);
+            }
+          }
+          ctx.fillRect(-L / 2, -hh, L, T);
+          ctx.fillRect(-L / 2, hh - T, L, T);
+          ctx.fillRect(-hw, -L / 2, T, L);
+          ctx.fillRect(hw - T, -L / 2, T, L);
+          // 3분할 안내선
+          ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+          ctx.lineWidth = 1 * px;
+          ctx.beginPath();
+          for (const t of [-1 / 6, 1 / 6]) {
+            ctx.moveTo(t * 2 * hw, -hh);
+            ctx.lineTo(t * 2 * hw, hh);
+            ctx.moveTo(-hw, t * 2 * hh);
+            ctx.lineTo(hw, t * 2 * hh);
+          }
+          ctx.stroke();
+        }
         if (!cropMode) {
           const r = 8 * px;
           // 회전 핸들
@@ -506,6 +662,22 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
         return;
       }
     }
+    if (sel && cropMode && sel.kind === 'photo') {
+      // 자르기 핸들(모서리/변) 히트
+      const q = toLocal(p, sel);
+      const nearX = Math.abs(Math.abs(q.x) - sel.w / 2) <= hr;
+      const nearY = Math.abs(Math.abs(q.y) - sel.h / 2) <= hr;
+      const inX = Math.abs(q.x) <= sel.w / 2 + hr;
+      const inY = Math.abs(q.y) <= sel.h / 2 + hr;
+      if (inX && inY && (nearX || nearY)) {
+        const hx = (nearX ? Math.sign(q.x) : 0) as -1 | 0 | 1;
+        const hy = (nearY ? Math.sign(q.y) : 0) as -1 | 0 | 1;
+        if (hx !== 0 || hy !== 0) {
+          dragRef.current = { kind: 'cropEdge', id: sel.id, orig: sel, start: p, hx, hy };
+          return;
+        }
+      }
+    }
     const hit = hitTest(cur, p);
     if (!hit) {
       if (cropMode) endCropSession();
@@ -559,14 +731,20 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
         const dy = p.y - d.start.y;
         const lx = dx * Math.cos(a) - dy * Math.sin(a);
         const ly = dx * Math.sin(a) + dy * Math.cos(a);
-        const c = o.crop ?? baseCrop(o);
-        const crop = clampCrop({
-          x: c.x - (lx / o.w) * c.w * (o.flip ? -1 : 1),
-          y: c.y - (ly / o.h) * c.h,
+        const c = baseCrop(o);
+        const crop = {
+          x: clamp01(c.x - (lx / o.w) * c.w * (o.flip ? -1 : 1), 1 - c.w),
+          y: clamp01(c.y - (ly / o.h) * c.h, 1 - c.h),
           w: c.w,
           h: c.h,
-        });
+        };
         replaceLayer({ ...o, crop });
+        break;
+      }
+      case 'cropEdge': {
+        const s = srcSizeOf(d.orig.photoId);
+        if (!s || !(s.w > 0 && s.h > 0)) return;
+        replaceLayer(cropByEdge(d.orig, baseCrop(d.orig), s, toLocalDelta(d.orig, d.start, p), d.hx, d.hy));
         break;
       }
       case 'pinch': {
@@ -596,7 +774,7 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
       const before = dragBeforeRef.current;
       dragBeforeRef.current = null;
       // crop 드래그는 자르기 세션 단위로 기록
-      if (before && before !== layersRef.current && !doneRef.current && d?.kind !== 'crop') pushHistory(before);
+      if (before && before !== layersRef.current && !doneRef.current && d?.kind !== 'crop' && d?.kind !== 'cropEdge') pushHistory(before);
     }
   };
 
@@ -746,19 +924,12 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
               </button>
             </div>
             {cropMode && sel?.kind === 'photo' && (
-              <label className="fe-zoom">
-                <span>확대</span>
-                <input
-                  type="range"
-                  min={1}
-                  max={4}
-                  step={0.05}
-                  value={Math.min(4, Math.max(1, cropZoom))}
-                  onChange={(e) => setZoom(Number(e.target.value))}
-                  disabled={isLocked}
-                />
-                <small>사진을 끌어 보이는 영역을 옮기세요</small>
-              </label>
+              <div className="fe-zoom">
+                <small>모서리·변의 주황 핸들을 끌어 자르고, 안쪽을 끌어 보이는 영역을 옮기세요</small>
+                <button type="button" className="fe-btn" onClick={resetCrop} disabled={isLocked} title="원본 전체로 되돌리기">
+                  <span>원본으로</span>
+                </button>
+              </div>
             )}
           </section>
 
@@ -779,7 +950,6 @@ export function FreeEditor({ collection, format, photos, designSeconds, onComple
                     aria-label={placed ? `사진 ${i + 1} 선택 (배치됨)` : `사진 ${i + 1} 배치`}
                   >
                     <img src={p.url} alt="" draggable={false} />
-                    <span className="fe-thumb-n">{i + 1}</span>
                   </button>
                 );
               })}

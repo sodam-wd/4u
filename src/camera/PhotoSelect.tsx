@@ -3,7 +3,7 @@ import type { PhotoSelectProps } from '../shared/contracts';
 import { SELECT_COUNT, autoFillSelection, displaySeconds, resolveSelection, toggleSelection } from './logic';
 import './camera.css';
 
-export function PhotoSelect({ photos, timeLimitSeconds, onComplete, onBack }: PhotoSelectProps) {
+export function PhotoSelect({ photos, timeLimitSeconds, ordered = true, onComplete, onBack }: PhotoSelectProps) {
   const [selected, setSelected] = useState<string[]>([]);
   const [remainingMs, setRemainingMs] = useState<number | null>(
     timeLimitSeconds == null ? null : timeLimitSeconds * 1000,
@@ -11,13 +11,16 @@ export function PhotoSelect({ photos, timeLimitSeconds, onComplete, onBack }: Ph
   const selectedRef = useRef<string[]>(selected);
   selectedRef.current = selected;
   const done = useRef(false);
-  const cb = useRef({ onComplete, photos });
-  cb.current = { onComplete, photos };
+  const cb = useRef({ onComplete, photos, ordered });
+  cb.current = { onComplete, photos, ordered };
 
   /** 완료/타임아웃 원자 처리: 단 한 번만 onComplete */
   const complete = (ids: string[]) => {
     if (done.current) return;
-    const chosen = resolveSelection(cb.current.photos, ids);
+    const { photos: all, ordered: keepOrder } = cb.current;
+    const resolved = resolveSelection(all, ids);
+    /** 자유 디자인(순서 무의미): 화면(촬영) 순서로 정렬해 결정적 결과 */
+    const chosen = keepOrder ? resolved : [...resolved].sort((a, b) => all.indexOf(a) - all.indexOf(b));
     if (chosen.length !== SELECT_COUNT) return;
     done.current = true;
     cb.current.onComplete(chosen);
@@ -52,7 +55,9 @@ export function PhotoSelect({ photos, timeLimitSeconds, onComplete, onBack }: Ph
     <div className="sel">
       <div className="sel__head">
         <p className="sel__lead">
-          마음에 드는 사진 {SELECT_COUNT}장을 순서대로 눌러 주세요. 다시 누르면 선택이 풀려요.
+          {ordered
+            ? `마음에 드는 사진 ${SELECT_COUNT}장을 순서대로 눌러 주세요. 다시 누르면 선택이 풀려요.`
+            : `마음에 드는 사진 ${SELECT_COUNT}장을 골라 주세요. 다시 누르면 선택이 풀려요.`}
         </p>
         {secs != null && (
           <span className={`sel__timer${secs <= 10 ? ' is-low' : ''}`} role="timer" aria-label={`남은 시간 ${secs}초`}>
@@ -60,7 +65,13 @@ export function PhotoSelect({ photos, timeLimitSeconds, onComplete, onBack }: Ph
           </span>
         )}
       </div>
-      {secs != null && <p className="sel__sub">시간이 끝나면 남은 자리는 촬영 순서대로 자동으로 채워져요.</p>}
+      {secs != null && (
+        <p className="sel__sub">
+          {ordered
+            ? '시간이 끝나면 남은 자리는 촬영 순서대로 자동으로 채워져요.'
+            : `시간이 끝나면 ${SELECT_COUNT}장이 되도록 자동으로 채워져요.`}
+        </p>
+      )}
 
       <ul className="sel__grid">
         {photos.map((p, i) => {
@@ -73,12 +84,21 @@ export function PhotoSelect({ photos, timeLimitSeconds, onComplete, onBack }: Ph
                 type="button"
                 className={`sel__item${on ? ' is-on' : ''}`}
                 aria-pressed={on}
-                aria-label={`사진 ${i + 1}${on ? `, ${order + 1}번째 선택됨` : ''}`}
+                aria-label={`사진 ${i + 1}${on ? (ordered ? `, ${order + 1}번째 선택됨` : ', 선택됨') : ''}`}
                 disabled={disabled}
                 onClick={() => toggle(p.id)}
               >
                 <img src={p.url} alt="" draggable={false} />
-                {on && <span className="sel__badge">{order + 1}</span>}
+                {on &&
+                  (ordered ? (
+                    <span className="sel__badge">{order + 1}</span>
+                  ) : (
+                    <span className="sel__badge sel__badge--check" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 12.5l4.5 4.5L19 7.5" />
+                      </svg>
+                    </span>
+                  ))}
               </button>
             </li>
           );

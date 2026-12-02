@@ -19,6 +19,8 @@ export function ConceptScreen({ catalog, format, mode, onSelect, onBack }: Conce
   const basics = usable.filter((c) => c.id.startsWith('basic-'));
   const selected = usable.find((c) => c.id === selectedId) ?? usable[0];
   const variant = mode === 'template' ? 'template' : 'background';
+  // 자유 디자인은 규격을 좁은/넓은으로 부른다(FormatScreen과 동일)
+  const formatLabel = mode === 'free' ? (format.id === 'classic' ? '좁은' : format.id === 'wide' ? '넓은' : format.label) : format.label;
   const arStyle = { '--ar': String(format.width / format.height) } as CSSProperties;
 
   const card = (c: Collection) => (
@@ -42,7 +44,7 @@ export function ConceptScreen({ catalog, format, mode, onSelect, onBack }: Conce
     <div className="screen concept-screen">
       <ScreenHeader
         title="콘셉트 선택"
-        desc={`${format.label} · ${mode === 'template' ? '템플릿' : '자유 디자인'} — 마음에 드는 콘셉트를 골라 주세요.`}
+        desc={`${formatLabel} · ${mode === 'template' ? '템플릿' : '자유 디자인'} — 마음에 드는 콘셉트를 골라 주세요.`}
         onBack={onBack}
       />
       <div className="concept-layout">

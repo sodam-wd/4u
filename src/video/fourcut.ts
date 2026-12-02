@@ -1,5 +1,6 @@
 import type { CapturedPhoto, MediaMap, PhotoLayer, ProgressFn, RecordingResult, Scene, VideoOutput } from '../shared/types';
-import { loadSceneMedia, renderScene } from '../render';
+import { loadSceneMedia, renderScene, sourceSize } from '../render';
+import { MIRROR_OUTPUT } from '../camera/media';
 import {
   createCanvasEncoder,
   createHiddenVideo,
@@ -16,7 +17,7 @@ import { recordStats } from './stats';
 
 export interface FourCutOptions {
   onProgress?: ProgressFn;
-  /** 영상 프레임 미러 여부. 기본 true = camera가 CapturedPhoto를 미러로 저장하므로 동일하게 */
+  /** 영상 프레임 미러 여부. 기본 = camera MIRROR_OUTPUT(사진 미러 저장, 녹화 원본 비미러 → 영상에서 반전해 사진과 일치) */
   mirror?: boolean;
   /** 셔터 직전 클립 길이(초). 기본 2.5 (계약: 2~3초) */
   clipSeconds?: number;
@@ -70,7 +71,7 @@ export async function makeMovingFourCut(
   opts: FourCutOptions = {},
 ): Promise<VideoOutput> {
   const onProgress = opts.onProgress ?? (() => {});
-  const mirror = opts.mirror ?? true;
+  const mirror = opts.mirror ?? MIRROR_OUTPUT;
   const loops = Math.max(1, Math.min(6, Math.round(opts.loops ?? 3)));
   const wantClip = Math.min(3, Math.max(2, opts.clipSeconds ?? 2.5));
   const constrained = isConstrainedDevice();
@@ -111,6 +112,12 @@ export async function makeMovingFourCut(
       frame.height = Math.max(2, Math.round(ph * k));
       const fctx = frame.getContext('2d', { alpha: false });
       if (!fctx) throw new Error('캔버스를 만들 수 없습니다');
+      // 영상 프레임 디코드 전 검은 화면 방지: 정지 사진(이미 미러 반영)으로 먼저 채운다
+      const still = baseMedia.photos[photo.id];
+      if (still) {
+        const ss = sourceSize(still);
+        if (ss.w > 0 && ss.h > 0) fctx.drawImage(still, 0, 0, frame.width, frame.height);
+      }
       const end = Math.min(Math.max(0, offMs / 1000), duration);
       slots.push({ photo, video, frame, fctx, end, start: 0 });
     }
@@ -134,8 +141,25 @@ export async function makeMovingFourCut(
     const sx = canvas.width / scene.width;
     const sy = canvas.height / scene.height;
 
+    // 배경을 PNG와 같은 scene.width×height로 1회 래스터화(editor가 이미 scene 크기 캔버스로 준 경우 생략). SVG 배경은 그려지는 목적지 해상도에 따라
+    // 패턴 배치가 달라지므로(출력 캔버스는 축소됨) 그대로 넘기면 PNG와 격자/패턴이 어긋난다.
+    let background = baseMedia.background;
+    const bgSize = background ? sourceSize(background) : { w: 0, h: 0 };
+    const alreadySceneSize = bgSize.w === Math.round(scene.width) && bgSize.h === Math.round(scene.height);
+    if (background && !alreadySceneSize) {
+      const bgc = document.createElement('canvas');
+      bgc.width = Math.round(scene.width);
+      bgc.height = Math.round(scene.height);
+      const bctx = bgc.getContext('2d', { alpha: false });
+      if (bctx) {
+        const bgScene: Scene = { width: scene.width, height: scene.height, background: scene.background, layers: [] };
+        renderScene(bctx, bgScene, { background, photos: {}, assets: {} });
+        background = bgc;
+      }
+    }
+
     const media: MediaMap = {
-      background: baseMedia.background,
+      background,
       assets: baseMedia.assets,
       photos: { ...baseMedia.photos },
     };
