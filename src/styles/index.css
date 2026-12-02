@@ -240,10 +240,6 @@ img {
   display: block;
 }
 
-.desk-help-icon {
-  filter: drop-shadow(2px 2px 0 rgba(81, 66, 99, 0.35));
-}
-
 .help-body {
   overflow: auto;
   padding: 0 0 16px;

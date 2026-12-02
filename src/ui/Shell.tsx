@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Shell (ui 소유): 라벤더 Y2K 바탕화면 + 프로그램 아이콘 + 작업표시줄 + 열린 4U.exe 창.
  * 모든 단계를 감싼다. 모바일(<768px)은 창 최대화.
  * 최소화해도 children은 언마운트하지 않는다(카메라/편집 상태 유지).
@@ -27,21 +27,18 @@ function useClock(): { date: string; time: string } {
   return now;
 }
 
-/** 도움말 아이콘 (인라인 SVG, 승인 SVG 파일은 수정하지 않음) */
+/** Help 아이콘: public/assets/svg/desktop/help.svg (다른 바탕화면 아이콘과 같은 스타일) */
 export function HelpIcon({ size = 24, className }: { size?: number; className?: string }) {
   return (
-    <svg className={`help-icon ${className ?? ''}`} width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <circle cx="16" cy="16" r="13.5" fill="#dfe4f5" stroke="#514263" strokeWidth="2.5" />
-      <path d="M7.5 12.5a9.5 9.5 0 0 1 17 0" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" opacity="0.9" />
-      <path
-        d="M11.6 12.4c0-2.6 2-4.3 4.5-4.3s4.4 1.6 4.4 3.9c0 1.9-1.1 2.8-2.4 3.6-1.1.7-1.6 1.2-1.6 2.5v.6"
-        fill="none"
-        stroke="#514263"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-      />
-      <circle cx="16.5" cy="22.9" r="1.9" fill="#514263" />
-    </svg>
+    <img
+      className={`help-icon ${className ?? ''}`}
+      src={assetUrl('assets/svg/desktop/help.svg')}
+      alt=""
+      aria-hidden="true"
+      width={size}
+      height={size}
+      draggable={false}
+    />
   );
 }
 
@@ -61,27 +58,27 @@ function DesktopIcon({ icon, label, onOpen }: { icon: string | JSX.Element; labe
 }
 
 const HELP_STEPS: { title: string; body: string }[] = [
-  { title: 'Pick a mode', body: 'Template places your 4 photos into a ready-made frame. Free Design gives you 3 minutes to arrange photos and stickers yourself.' },
-  { title: 'Pick a format', body: 'Template: Classic, Wide or 2×2. Free Design: Narrow (600×1800) or Wide (1200×1800).' },
-  { title: 'Pick a concept', body: 'Choose a concept frame, then press the start button (or double-click the card).' },
-  { title: 'Shoot or upload', body: 'Camera takes 8 shots automatically with a countdown. Upload lets you choose 4 or more photos from your device.' },
-  { title: 'Select 4 photos', body: 'In Template mode, the order you tap is the order in the frame. In Free Design, order does not matter.' },
-  { title: 'Design & print', body: 'Template mode prints right away. Free Design opens the editor and prints when time runs out or you press Done.' },
-  { title: 'Save', body: 'Download the PNG at full resolution. Camera sessions can also save a timelapse and a moving four-cut on supported browsers.' },
+  { title: '모드 고르기', body: '템플릿은 정해진 프레임에 사진 4장을 바로 배치합니다. 자유 디자인은 3분 동안 사진과 스티커를 직접 꾸밉니다.' },
+  { title: '규격 고르기', body: '템플릿: Classic, Wide, 2×2 중 선택. 자유 디자인: 좁은 규격(600×1800) 또는 넓은 규격(1200×1800).' },
+  { title: '콘셉트 고르기', body: '원하는 콘셉트 프레임을 고르고 시작 버튼을 누르세요(카드를 더블클릭해도 됩니다).' },
+  { title: '촬영 또는 업로드', body: '카메라는 카운트다운과 함께 자동으로 8장을 찍습니다. 업로드는 기기에서 사진을 4장 이상 고를 수 있습니다.' },
+  { title: '사진 4장 고르기', body: '템플릿 모드에서는 누른 순서대로 프레임에 들어갑니다. 자유 디자인에서는 순서가 없습니다.' },
+  { title: '꾸미기와 인화', body: '템플릿 모드는 바로 인화합니다. 자유 디자인은 편집 화면이 열리고, 시간이 끝나거나 완료를 누르면 인화합니다.' },
+  { title: '저장하기', body: 'PNG를 원본 해상도로 저장합니다. 카메라로 찍었다면 지원 브라우저에서 타임랩스와 움직이는 네컷도 저장할 수 있습니다.' },
 ];
 
 const HELP_FAQ: { q: string; a: string }[] = [
   {
-    q: 'Are my photos uploaded anywhere?',
-    a: 'No. Photos and videos are processed only in this browser\u2019s memory. Nothing is sent to or stored on a server, and everything is gone when you close the page.',
+    q: '사진이 어딘가에 업로드되나요?',
+    a: '아니요. 사진과 영상은 이 브라우저 메모리에서만 처리됩니다. 서버로 전송하거나 저장하지 않으며, 페이지를 닫으면 모두 사라집니다.',
   },
   {
-    q: 'The camera does not work.',
-    a: 'Camera access requires an HTTPS address and your permission. If the camera is blocked or unavailable, use Upload instead.',
+    q: '카메라가 작동하지 않아요.',
+    a: '카메라는 HTTPS 주소와 사용 권한이 필요합니다. 카메라가 차단되었거나 없으면 업로드를 이용하세요.',
   },
   {
-    q: 'I can\u2019t save a video.',
-    a: 'Video export depends on browser support. Try the latest Chrome or Edge. Uploaded photos can be saved as a PNG only.',
+    q: '영상을 저장할 수 없어요.',
+    a: '영상 저장은 브라우저 지원 여부에 따라 다릅니다. 최신 Chrome이나 Edge를 사용해 보세요. 업로드한 사진은 PNG로만 저장됩니다.',
   },
 ];
 
@@ -94,12 +91,12 @@ function Help({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
-    <section className="win help-win" role="dialog" aria-modal="false" aria-labelledby="help-title" lang="en">
+    <section className="win help-win" role="dialog" aria-modal="false" aria-labelledby="help-title" lang="ko">
       <div className="win-titlebar">
         <HelpIcon size={18} />
         <h2 id="help-title" className="win-title">Help</h2>
         <div className="win-controls">
-          <button ref={closeRef} type="button" className="win-btn" onClick={onClose} aria-label="Close help">
+          <button ref={closeRef} type="button" className="win-btn" onClick={onClose} aria-label="도움말 닫기">
             <Icon name="close" size={18} />
           </button>
         </div>
@@ -108,8 +105,8 @@ function Help({ onClose }: { onClose: () => void }) {
         <header className="help-hero">
           <HelpIcon size={44} />
           <div>
-            <p className="help-kicker">4U.exe Help</p>
-            <h3>How to make your four-cut</h3>
+            <p className="help-kicker">4U.exe 도움말</p>
+            <h3>네컷 만드는 방법</h3>
           </div>
         </header>
         <ol className="help-steps">
@@ -120,7 +117,7 @@ function Help({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ol>
-        <h3 className="help-subtitle">FAQ</h3>
+        <h3 className="help-subtitle">자주 묻는 질문</h3>
         <div className="help-faq">
           {HELP_FAQ.map((f) => (
             <details key={f.q}>
@@ -131,7 +128,7 @@ function Help({ onClose }: { onClose: () => void }) {
         </div>
         <div className="help-actions">
           <button type="button" className="btn btn-primary btn-md" onClick={onClose}>
-            <span>Got it</span>
+            <span>확인</span>
           </button>
         </div>
       </div>
@@ -199,7 +196,7 @@ export function Shell({ title, onClose, onLaunch, children }: Props) {
       <ul className="desk-icons" aria-label="바탕화면">
         <DesktopIcon icon="camera" label="Camera" onOpen={() => launch('camera')} />
         <DesktopIcon icon="photos" label="Photos" onOpen={() => launch('upload')} />
-        <DesktopIcon icon={<HelpIcon size={52} className="desk-help-icon" />} label="Help" onOpen={openHelp} />
+        <DesktopIcon icon="help" label="Help" onOpen={openHelp} />
       </ul>
 
       <main
